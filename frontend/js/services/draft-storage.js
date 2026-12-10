@@ -1,0 +1,93 @@
+const DRAFT_KEY = 'cv-master-workspace-v1';
+const unsavedDrafts = new Map();
+let activeDraftKey = DRAFT_KEY;
+let workspaceRevision = 0;
+let draftTimer;
+
+function scheduleDraftSave() {
+  clearTimeout(draftTimer);
+  syncPreviewDocumentName();
+  document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-ellipsis"></i> Đang lưu…';
+  draftTimer = setTimeout(saveDraft, 500);
+}
+
+function workspaceSnapshot() {
+  return { version: 1, cvData, activeStyle, currentLang, customAvatarUrl };
+}
+
+function saveDraft() {
+  clearTimeout(draftTimer);
+  try {
+    localStorage.setItem(activeDraftKey, JSON.stringify(workspaceSnapshot()));
+    unsavedDrafts.delete(activeDraftKey);
+    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-check"></i> Đã lưu bản nháp';
+  } catch {
+    unsavedDrafts.set(activeDraftKey, structuredClone(workspaceSnapshot()));
+    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Chưa lưu được';
+  }
+}
+
+function readWorkspaceDraft(key) {
+  if (unsavedDrafts.has(key)) return structuredClone(unsavedDrafts.get(key));
+  try {
+    const draft = JSON.parse(localStorage.getItem(key));
+    if (draft?.version !== 1 || !draft.cvData?.education ||
+        !Array.isArray(draft.cvData.experiences) || !Array.isArray(draft.cvData.skills) ||
+        typeof draft.cvData.name !== 'string' || !draft.activeStyle) return null;
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function applyWorkspaceDraft(draft) {
+  cvData = draft?.cvData ?? structuredClone(ROLE_PRESETS.fullstack);
+  activeStyle = draft?.activeStyle ?? { ...DEFAULT_CV_STYLE };
+  currentLang = draft?.currentLang === 'en' ? 'en' : 'vi';
+  customAvatarUrl = draft?.customAvatarUrl ?? '';
+}
+
+function restoreDraft() {
+  applyWorkspaceDraft(readWorkspaceDraft(activeDraftKey));
+}
+
+function transitionWorkspaceAccount(user) {
+  const nextKey = user ? DRAFT_KEY + ':account:' + user.id : DRAFT_KEY;
+  if (nextKey === activeDraftKey) return;
+
+  saveDraft();
+  activeDraftKey = nextKey;
+  workspaceRevision += 1;
+  document.querySelector('#view-builder input[type="file"]').value = '';
+  document.getElementById('app-toast')?.remove();
+
+  restoreDraft();
+  syncFormInputsFromData();
+  renderTemplatesGallery();
+}
+
+function hasGuestWorkspaceDraft() {
+  return Boolean(readWorkspaceDraft(DRAFT_KEY));
+}
+
+function importGuestWorkspaceDraft() {
+  const guestDraft = readWorkspaceDraft(DRAFT_KEY);
+  if (activeDraftKey === DRAFT_KEY || !guestDraft) return false;
+  if (!window.confirm('Dùng bản nháp khách cho tài khoản này? Bản nháp hiện tại của tài khoản sẽ được thay thế.')) return false;
+
+  try {
+    localStorage.setItem(activeDraftKey, JSON.stringify(guestDraft));
+    clearTimeout(draftTimer);
+    unsavedDrafts.delete(activeDraftKey);
+  } catch {
+    showToast('Không lưu được bản nháp. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.');
+    return false;
+  }
+  workspaceRevision += 1;
+  applyWorkspaceDraft(guestDraft);
+  syncFormInputsFromData();
+  renderTemplatesGallery();
+  switchTab('builder');
+  showToast('Đã dùng bản nháp khách cho tài khoản này.');
+  return true;
+}

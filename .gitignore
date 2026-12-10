@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.DS_Store
+.vscode/
+.env
+.env.*
+!.env.example
+*.log
+storage/uploads/

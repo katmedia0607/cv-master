@@ -1,0 +1,18 @@
+{
+  "name": "cv-master",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CV Master – trình tạo CV và quản lý tài khoản",
+  "workspaces": [
+    "backend"
+  ],
+  "engines": {
+    "node": "24.x || 26.x"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @cv-master/backend",
+    "start": "npm run start --workspace @cv-master/backend",
+    "test": "npm run test --workspace @cv-master/backend",
+    "db:migrate": "npm run db:migrate --workspace @cv-master/backend"
+  }
+}

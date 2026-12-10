@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Master — Không gian cho bước tiến tiếp theo</title>
+  <meta name="description" content="Không gian tạo CV tinh gọn: biên tập trực tiếp, 50 mẫu thiết kế và xuất PDF." />
+  <meta name="theme-color" content="#f8f9fb" />
+  <script src="./js/core/theme-boot.js"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="./js/config/tailwind.config.js"></script>
+
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" id="saas-workspace-design" href="./css/workspace.css" />
+  <link rel="stylesheet" id="workspace-theme-styles" href="./css/themes.css" />
+  <link rel="stylesheet" href="./css/home.css" />
+  <link rel="stylesheet" href="./css/auth.css" />
+</head>
+<body data-view="home" data-mobile-view="edit" class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white overflow-x-hidden">
+
+  <aside id="app-sidebar" class="app-sidebar" aria-label="Thanh điều hướng">
+    <button class="brand" onclick="switchTab('home')" aria-label="CV Master — Trang chủ">
+      <span class="brand-mark"><i class="fa-solid fa-asterisk"></i></span>
+      <span class="brand-word">CV Master<span class="brand-caption">YOUR NEXT CHAPTER</span></span>
+    </button>
+    <div class="workspace-switch"><span class="workspace-icon">M</span><div>Workspace cá nhân<small>Không gian của bạn</small></div><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Điều hướng chính">
+      <button onclick="switchTab('home')" id="tab-home" aria-label="Trang chủ" class="nav-tab is-active" aria-current="page"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
+      <button onclick="switchTab('builder')" id="tab-builder" aria-label="Trình tạo CV" class="nav-tab"><i class="fa-solid fa-file-lines"></i><span>Trình tạo CV</span><span class="nav-shortcut">⌘ 1</span></button>
+      <button onclick="switchTab('templates')" id="tab-templates" aria-label="Thư viện mẫu" class="nav-tab"><i class="fa-solid fa-table-cells-large"></i><span>Thư viện mẫu</span><span class="nav-count">50</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="sidebar-help" aria-label="Hướng dẫn sử dụng" onclick="showHelp()"><i class="fa-solid fa-circle-question"></i><span>Hướng dẫn sử dụng</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+      <button class="sidebar-user account-trigger" id="sidebar-account" type="button" aria-label="Tài khoản ở thanh bên" aria-haspopup="menu" aria-controls="account-menu" aria-expanded="false">
+        <span class="user-avatar" id="sidebar-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+        <div><strong id="sidebar-user-name">Tài khoản</strong><small id="sidebar-account-label">Chưa đăng nhập</small></div>
+        <i class="fa-solid fa-ellipsis account-sidebar-icon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </aside>
+  <header id="no-print-header" class="app-topbar">
+    <div class="breadcrumbs"><span>Workspace</span><i class="fa-solid fa-chevron-right"></i><strong id="page-breadcrumb">Trang chủ</strong></div>
+    <div class="topbar-end"><span class="local-label"><i class="fa-solid fa-lock"></i> Lưu trên thiết bị</span><span class="topbar-divider"></span><button id="theme-toggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối" aria-pressed="false"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14a8.4 8.4 0 0 1-10.4-10.4A8.5 8.5 0 1 0 20.3 14Z"/></svg></button><span id="theme-status" class="sr-only" role="status" aria-live="polite"></span>
+      <button class="account-avatar-button account-trigger" id="header-account" type="button" aria-label="Tài khoản ở thanh trên" aria-haspopup="menu" aria-controls="account-menu" aria-expanded="false">
+        <span class="user-avatar small" id="header-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+      </button>
+    </div>
+  </header>
+  <div id="account-menu" class="account-menu" role="menu" aria-label="Tài khoản" hidden>
+    <div class="account-menu-heading" role="presentation"><strong id="account-menu-name">Tài khoản CV Master</strong><small id="account-menu-email">Chưa đăng nhập</small></div>
+    <button type="button" role="menuitem" tabindex="-1" data-account-open="login" data-account-guest><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Đăng nhập</button>
+    <button type="button" role="menuitem" tabindex="-1" data-account-open="register" data-account-guest><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Đăng ký</button>
+    <button type="button" role="menuitem" tabindex="-1" data-import-guest-draft hidden><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Dùng bản nháp khách</button>
+    <button type="button" role="menuitem" tabindex="-1" id="account-logout" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Đăng xuất</button>
+  </div>
+  <div id="account-status" class="account-status" role="status" aria-live="polite" hidden></div>
+
+  <!-- ================= MAIN APPLICATION CONTENT ================= -->
+  <main class="app-main">
+    <section id="view-home" class="home-page" aria-labelledby="home-title">
+      <div class="home-hero">
+        <div class="home-hero-copy">
+          <div class="home-kicker"><span></span> CV MASTER · KHỞI ĐẦU CỦA BẠN</div>
+          <h1 id="home-title">Một bản CV tốt.<br><em>Một bước tiến mới.</em></h1>
+          <p>Biến kinh nghiệm của bạn thành một câu chuyện rõ ràng, chỉn chu và sẵn sàng cho cơ hội tiếp theo.</p>
+          <div class="home-actions">
+            <button class="home-primary" type="button" onclick="switchTab('builder')">Bắt đầu tạo CV <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <button class="home-secondary" type="button" onclick="switchTab('templates')">Khám phá mẫu CV <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
+          </div>
+          <div class="home-account-actions" data-account-guest aria-label="Tài khoản CV Master">
+            <button type="button" data-account-open="login">Đăng nhập</button>
+            <button type="button" data-account-open="register">Đăng ký</button>
+          </div>
+          <div class="home-hero-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Chỉnh sửa trực tiếp <span></span> Xem trước tức thì <span></span> Xuất PDF</div>
+        </div>
+        <div class="home-hero-art" aria-hidden="true">
+          <div class="home-art-orbit home-art-orbit-one"></div><div class="home-art-orbit home-art-orbit-two"></div>
+          <div class="home-art-label"><span class="home-art-label-icon"><i class="fa-solid fa-sparkles"></i></span><div><strong>YOUR NEXT CHAPTER</strong><small>Một khởi đầu thật riêng</small></div></div>
+          <div class="home-art-sheet home-art-sheet-back"><span></span><span></span><span></span></div>
+          <div class="home-art-sheet home-art-sheet-front"><div class="home-art-avatar">AN</div><div class="home-art-name">NGUYỄN AN</div><div class="home-art-job">PRODUCT DESIGNER</div><div class="home-art-rule"></div><div class="home-art-heading">GIỚI THIỆU</div><div class="home-art-line"></div><div class="home-art-line short"></div><div class="home-art-heading">KINH NGHIỆM</div><div class="home-art-line"></div><div class="home-art-line"></div><div class="home-art-line short"></div><div class="home-art-heading">KỸ NĂNG</div><div class="home-art-tags"><span>Design</span><span>Research</span><span>Strategy</span></div></div>
+          <div class="home-art-caption"><i class="fa-solid fa-pen-nib"></i> TỪNG CHI TIẾT, MỘT DẤU ẤN</div>
+        </div>
+      </div>
+
+      <div class="home-intro"><div><span class="home-section-index">01 / KHÁM PHÁ</span><h2>Tạo nên phiên bản<br><em>chuyên nghiệp của bạn.</em></h2></div><p>Từ mẫu thiết kế đến nội dung, CV Master giúp bạn chuẩn bị hồ sơ theo cách đơn giản và tập trung vào điều quan trọng: câu chuyện của bạn.</p></div>
+      <div class="home-benefits" aria-label="Các công cụ của CV Master">
+        <button type="button" onclick="switchTab('builder')"><span class="home-benefit-icon"><i class="fa-solid fa-pen-to-square"></i></span><span><strong>Biên tập dễ dàng</strong><small>Viết, chỉnh sửa và xem CV ngay khi bạn thay đổi.</small></span><i class="fa-solid fa-arrow-up-right-from-square home-benefit-arrow"></i></button>
+        <button type="button" onclick="switchTab('templates')"><span class="home-benefit-icon"><i class="fa-solid fa-layer-group"></i></span><span><strong>Thiết kế theo cách bạn</strong><small>Khám phá 50 mẫu, chọn màu sắc và kiểu chữ phù hợp.</small></span><i class="fa-solid fa-arrow-up-right-from-square home-benefit-arrow"></i></button>
+        <button type="button" onclick="switchTab('builder')"><span class="home-benefit-icon"><i class="fa-regular fa-file-pdf"></i></span><span><strong>Xuất CV dạng PDF</strong><small>Lưu hồ sơ ở định dạng PDF ngay từ trình tạo CV.</small></span><i class="fa-solid fa-arrow-up-right-from-square home-benefit-arrow"></i></button>
+      </div>
+
+      <div class="home-featured-heading"><div><span class="home-section-index">02 / BỘ SƯU TẬP</span><h2>Mẫu nổi bật<span class="home-title-dot">.</span></h2><p>Một vài thiết kế để bạn bắt đầu câu chuyện của mình.</p></div><button class="home-text-link" type="button" onclick="switchTab('templates')">Xem tất cả 50 mẫu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+      <div id="home-featured-templates" class="home-template-grid" aria-label="Mẫu CV nổi bật"></div>
+      <div class="home-closing"><span><i class="fa-solid fa-asterisk" aria-hidden="true"></i></span><div><strong>Sẵn sàng cho chương tiếp theo?</strong><p>Hồ sơ của bạn có thể bắt đầu từ một bước nhỏ.</p></div><button type="button" onclick="switchTab('builder')">Tạo CV của tôi <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+      <div class="home-footer"><span>CV MASTER <i>✳</i> YOUR NEXT CHAPTER</span><span>Được thiết kế cho hành trình của bạn.</span></div>
+    </section>
+    <section id="account-page" class="account-page" aria-labelledby="account-page-title" hidden>
+      <button type="button" class="account-back" id="account-back"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span id="account-back-label">Quay về Trang chủ</span></button>
+      <div class="account-layout">
+        <aside class="account-brand" aria-label="CV Master">
+          <span class="account-brand-lockup"><span class="brand-mark"><i class="fa-solid fa-asterisk" aria-hidden="true"></i></span>CV Master</span>
+          <div class="account-brand-content">
+            <p>Không gian cho<br><em>bước tiến tiếp theo.</em></p>
+            <div class="account-brand-note"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>Bản nháp CV của bạn được lưu trên thiết bị này.</span></div>
+          </div>
+          <i class="fa-solid fa-asterisk account-brand-art" aria-hidden="true"></i>
+        </aside>
+        <div class="account-panel">
+          <header class="account-panel-header">
+            <h1 id="account-page-title" tabindex="-1">Đăng nhập</h1>
+            <p id="account-page-description">Đăng nhập để tiếp tục với tài khoản CV Master.</p>
+          </header>
+          <p id="account-page-message" class="account-message" role="alert" hidden></p>
+          <form id="account-form" method="post">
+            <div class="account-field" data-register-field hidden>
+              <label for="account-full-name">Họ và tên</label>
+              <input type="text" id="account-full-name" name="name" placeholder="Nguyễn An" autocomplete="name" maxlength="100" disabled>
+            </div>
+            <div class="account-field">
+              <label for="account-email">Email</label>
+              <input type="email" id="account-email" name="email" placeholder="you@example.com" autocomplete="username" maxlength="254" required>
+            </div>
+            <div class="account-field">
+              <label for="account-password">Mật khẩu</label>
+              <div class="account-password-wrap">
+                <input id="account-password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required maxlength="128">
+                <button type="button" class="account-password-toggle" data-toggle-password="account-password" aria-controls="account-password" aria-pressed="false">Hiện</button>
+              </div>
+              <small class="account-field-hint" id="account-password-hint" hidden>Dùng ít nhất 12 ký tự.</small>
+            </div>
+            <div class="account-field" data-register-field hidden>
+              <label for="account-confirm">Xác nhận mật khẩu</label>
+              <div class="account-password-wrap">
+                <input id="account-confirm" name="confirmation" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" maxlength="128" disabled>
+                <button type="button" class="account-password-toggle" data-toggle-password="account-confirm" aria-controls="account-confirm" aria-pressed="false">Hiện</button>
+              </div>
+            </div>
+            <button type="submit" class="account-submit" id="account-submit" disabled>Đăng nhập</button>
+          </form>
+          <p class="account-switch" id="account-switch"><span id="account-switch-label">Bạn chưa có tài khoản?</span> <button type="button" id="account-switch-action" data-account-open="register">Đăng ký</button></p>
+        </div>
+      </div>
+    </section>
+    <div class="page-heading">
+      <div><div class="page-eyebrow"><span></span> SẴN SÀNG CHO CƠ HỘI TIẾP THEO</div><h1 id="page-title">Hồ sơ của tôi<span class="title-dot">.</span></h1><p id="page-description">Kể câu chuyện của bạn. Tạo dấu ấn riêng.</p></div>
+      <div class="page-actions"><span id="save-status" class="save-status" role="status"><i class="fa-solid fa-check"></i> Đã lưu bản nháp</span><button onclick="exportCvPdf()" class="primary-button"><i class="fa-solid fa-arrow-down"></i><span>Xuất PDF</span><span class="button-key">↗</span></button></div>
+    </div>
+    <div class="mobile-view-switch" role="group" aria-label="Chế độ biên tập"><button class="is-active" onclick="setMobileView('edit')" aria-label="Chỉnh sửa" aria-pressed="true" data-mobile-view="edit"><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa</button><button onclick="setMobileView('preview')" aria-label="Xem trước" aria-pressed="false" data-mobile-view="preview"><i class="fa-solid fa-eye"></i> Xem trước</button></div>
+
+    <!-- ===============================================================
+         TAB 1: SPLIT-SCREEN CV BUILDER & LIVE A4 PREVIEW
+         =============================================================== -->
+    <section id="view-builder" class="hidden grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-4rem)]">
+
+      <!-- LEFT PANE: FORM EDITOR & QUICK DESIGN CONTROLS (5 Cols) -->
+      <div id="left-editor-pane" class="bg-white border-r border-slate-200 flex flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
+
+        <div class="editor-heading"><div class="editor-title"><span class="editor-title-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><h2>Biên tập hồ sơ</h2><p>Mỗi chi tiết, một dấu ấn.</p></div><span class="editor-step">01 — 05</span></div><div class="editor-tabs" role="tablist" aria-label="Chỉnh sửa hồ sơ"><button id="editor-tab-content" role="tab" aria-selected="true" onclick="setEditorTab('content')" class="is-active"><i class="fa-solid fa-file-lines"></i> Nội dung</button><button id="editor-tab-design" role="tab" aria-selected="false" onclick="setEditorTab('design')"><i class="fa-solid fa-sliders"></i> Thiết kế</button></div></div>
+        <!-- Design Customizer -->
+        <div id="design-controls" class="design-controls hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mẫu đang chọn:</span>
+              <span id="current-template-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">#01 - Tech Classic</span>
+            </div>
+            <button onclick="switchTab('templates')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <span>Đổi trong 50 mẫu</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+
+          <!-- 3-Column Style Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cấu trúc Layout</label>
+              <select aria-label="Cấu trúc bố cục CV" id="layout-selector" onchange="changeLayoutStructure(this.value)" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ats-classic">1. Cổ điển (1 cột)</option>
+                <option value="sidebar-left">2. Sidebar Trái Hiện Đại</option>
+                <option value="sidebar-right">3. Sidebar Phải Tinh Tế</option>
+                <option value="executive-split">4. Executive Split (C-Level)</option>
+                <option value="modern-timeline">5. Modern Timeline</option>
+                <option value="creative-banner">6. Creative Gradient Banner</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kiểu chữ (Font)</label>
+              <select aria-label="Kiểu chữ CV" id="font-selector" onchange="changeFontFamily(this.value)" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="font-sans">Inter (Hiện đại)</option>
+                <option value="font-display">Montserrat (Mạnh mẽ)</option>
+                <option value="font-serif">Playfair (Sang trọng)</option>
+                <option value="font-mono">Roboto Mono (IT/Tech)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Màu chủ đạo</label>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button onclick="changeThemeColor('#0f172a', '#3b82f6')" class="w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-transparent hover:ring-slate-400" title="Midnight Blue"></button>
+                <button onclick="changeThemeColor('#312e81', '#4f46e5')" class="w-5 h-5 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-transparent hover:ring-indigo-400" title="Royal Indigo"></button>
+                <button onclick="changeThemeColor('#064e3b', '#10b981')" class="w-5 h-5 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-transparent hover:ring-emerald-400" title="Emerald Tech"></button>
+                <button onclick="changeThemeColor('#881337', '#e11d48')" class="w-5 h-5 rounded-full bg-rose-600 ring-2 ring-offset-1 ring-transparent hover:ring-rose-400" title="Crimson Rose"></button>
+                <button onclick="changeThemeColor('#0c4a6e', '#0284c7')" class="w-5 h-5 rounded-full bg-sky-600 ring-2 ring-offset-1 ring-transparent hover:ring-sky-400" title="Ocean Blue"></button>
+                <button onclick="changeThemeColor('#4c1d95', '#7c3aed')" class="w-5 h-5 rounded-full bg-violet-600 ring-2 ring-offset-1 ring-transparent hover:ring-violet-400" title="Tím violet"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Content -->
+        <div id="editor-content" class="editor-content p-5 space-y-5">
+
+          <!-- Role Preset Selector -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 border border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs shadow">
+                <i class="fa-solid fa-bolt"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Bắt đầu từ một hồ sơ mẫu</h4>
+                <p class="text-[11px] text-slate-500">Chọn ngành nghề phù hợp với bạn</p>
+              </div>
+            </div>
+            <select onchange="loadRolePreset(this.value)" class="text-xs bg-white border border-indigo-200 rounded-xl px-3 py-1.5 font-bold text-indigo-700 focus:outline-none shadow-sm">
+              <option value="fullstack">IT / Full-Stack Developer</option>
+              <option value="marketing">Marketing / Growth Manager</option>
+              <option value="finance">Tài chính / Senior FP&A</option>
+              <option value="fresher">Fresher / Mới tốt nghiệp</option>
+            </select>
+          </div>
+
+          <!-- 1. PERSONAL INFO & AVATAR -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-id-card text-indigo-600"></i>
+                <span>Thông tin cá nhân</span>
+              </h3>
+              <label class="cursor-pointer text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                <i class="fa-solid fa-camera"></i>
+                <span>Tải ảnh CV</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-medium text-slate-600">Họ và tên</label>
+                <input type="text" id="inp-name" oninput="updatePersonal('name', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Vị trí ứng tuyển</label>
+                <input type="text" id="inp-title" oninput="updatePersonal('title', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Email</label>
+                <input type="email" id="inp-email" oninput="updatePersonal('email', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Số điện thoại</label>
+                <input type="text" id="inp-phone" oninput="updatePersonal('phone', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Địa chỉ / Thành phố</label>
+                <input type="text" id="inp-location" oninput="updatePersonal('location', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Website / LinkedIn</label>
+                <input type="text" id="inp-website" oninput="updatePersonal('website', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. PROFESSIONAL SUMMARY -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-bullseye text-indigo-600"></i>
+                <span>Giới thiệu bản thân</span>
+              </h3>
+            </div>
+            <textarea aria-label="Giới thiệu bản thân" id="inp-summary" rows="3" oninput="updatePersonal('summary', this.value)" class="w-full mt-1 p-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"></textarea>
+          </div>
+
+          <!-- 3. WORK EXPERIENCE -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-briefcase text-indigo-600"></i>
+                <span>Kinh nghiệm làm việc</span>
+              </h3>
+              <button onclick="addExperienceItem()" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Thêm mới</span>
+              </button>
+            </div>
+            <div id="experience-editor-list" class="space-y-4"></div>
+          </div>
+
+          <!-- 4. CORE SKILLS -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-indigo-600"></i>
+                <span>Kỹ năng chuyên môn</span>
+              </h3>
+            </div>
+            <input type="text" aria-label="Kỹ năng chuyên môn, cách nhau bằng dấu phẩy" id="inp-skills" oninput="updateSkillsFromInput(this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+
+          <!-- 5. EDUCATION & CERTIFICATIONS -->
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+              <span>Học vấn & chứng chỉ</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <label class="text-xs font-medium text-slate-600">Trường Đại học / Học viện</label>
+                <input type="text" id="inp-edu-school" oninput="updateEducation('school', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Chuyên ngành & Bằng cấp</label>
+                <input type="text" id="inp-edu-degree" oninput="updateEducation('degree', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">Niên khóa</label>
+                <input type="text" id="inp-edu-period" oninput="updateEducation('period', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-slate-600">GPA / Thành tích</label>
+                <input type="text" id="inp-edu-gpa" oninput="updateEducation('gpa', this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600">Chứng chỉ & Giải thưởng (Cách nhau dấu chấm phẩy ;)</label>
+              <input type="text" id="inp-certs" oninput="updateCertifications(this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: REAL-TIME LIVE A4 PREVIEW STUDIO (7 Cols) -->
+      <div id="right-preview-pane" class="bg-slate-200/85 flex flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto relative">
+
+        <div id="preview-toolbar" class="preview-toolbar"><div class="preview-label"><i class="fa-solid fa-eye"></i><span>Bản xem trước</span></div><span class="live-label"><span></span> Trực tiếp</span></div>
+        <div class="preview-template-row"><div><span class="paper-icon"><i class="fa-solid fa-file-lines"></i></span><span id="preview-document-name">CV_mau</span><span class="document-format">.pdf</span></div><button onclick="switchTab('templates')" title="Đổi mẫu CV"><span id="toolbar-template-indicator">Mẫu 01/50</span><i class="fa-solid fa-chevron-down"></i></button></div>
+        <div id="preview-canvas" class="preview-canvas"><div id="a4-Wrapper" class="a4-scale-wrapper"><div id="a4-cv-sheet" class="a4-sheet"><!-- Live CV --></div></div><div class="paper-caption"><i class="fa-solid fa-lock"></i> Hồ sơ của bạn, dấu ấn của riêng bạn.</div></div>
+        <div class="preview-footer">
+          <div class="template-pager"><button onclick="prevTemplate()" aria-label="Mẫu trước"><i class="fa-solid fa-chevron-left"></i></button><span>Đổi mẫu</span><button onclick="nextTemplate()" aria-label="Mẫu tiếp theo"><i class="fa-solid fa-chevron-right"></i></button></div>
+          <span class="paper-size">A4 <span>·</span> 210 × 297 mm</span>
+          <div class="preview-zoom-controls" role="group" aria-label="Thu phóng bản xem trước">
+            <button id="preview-zoom-out" class="zoom-step" type="button" onclick="stepPreviewZoom(-10)" aria-label="Thu nhỏ CV" title="Thu nhỏ"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <input id="preview-zoom-slider" class="zoom-slider" type="range" min="10" max="200" step="1" value="60" aria-label="Phóng to hoặc thu nhỏ CV" oninput="setPreviewZoom(this.value)" />
+            <button id="preview-zoom-in" class="zoom-step" type="button" onclick="stepPreviewZoom(10)" aria-label="Phóng to CV" title="Phóng to"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <select id="preview-zoom-select" class="zoom-select" aria-label="Tỷ lệ phóng to bản xem trước" onchange="setPreviewZoom(this.value)">
+              <option value="fit">Vừa chiều rộng</option>
+              <option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option>
+            </select>
+            <button class="fit-button" type="button" onclick="resetPreviewZoom()" aria-label="Vừa chiều rộng" title="Co bản xem trước vừa chiều rộng"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+            <span id="preview-zoom" class="sr-only">Vừa chiều rộng</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 2: 50 TEMPLATES GALLERY (6 INDUSTRY CATEGORIES)
+         =============================================================== -->
+    <section id="view-templates" class="hidden py-8 px-4 sm:px-8">
+      <!-- Top Hero Banner -->
+      <div class="bg-[#0F172A] rounded-3xl p-6 sm:p-8 text-white mb-8 shadow-xl border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 uppercase tracking-wider">BỘ SƯU TẬP CV</span>
+            <h1 class="text-2xl sm:text-3xl font-display font-extrabold mt-2">Tìm phong cách của bạn.</h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+              50 thiết kế cho mọi bước tiến. Chọn một mẫu và bắt đầu kể câu chuyện của bạn.
+            </p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-xs space-y-1 shrink-0">
+            <div class="text-slate-400">Mẫu đang kích hoạt:</div>
+            <div id="gallery-active-name" class="font-display font-bold text-sm text-indigo-400">#01 - Tech Classic</div>
+            <button onclick="switchTab('builder')" class="mt-2 inline-flex items-center gap-1.5 text-emerald-400 font-bold hover:underline">
+              <span>Quay lại chỉnh sửa A4</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <button onclick="filterTemplates('all', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Tất cả (50)</button>
+          <button onclick="filterTemplates('Công nghệ thông tin', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Công nghệ thông tin (10)</button>
+          <button onclick="filterTemplates('Marketing & Sales', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Marketing & Kinh doanh (10)</button>
+          <button onclick="filterTemplates('Executive / Quản lý', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Executive / C-Level (8)</button>
+          <button onclick="filterTemplates('Tài chính & Ngân hàng', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Tài chính & Ngân hàng (8)</button>
+          <button onclick="filterTemplates('Creative & Design', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Sáng tạo & Thiết kế (7)</button>
+          <button onclick="filterTemplates('Fresher / Sinh viên', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Fresher / Mới ra trường (7)</button>
+        </div>
+      </div>
+
+      <!-- 50 Templates Grid -->
+      <div id="templates-50-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+        <!-- Populated dynamically with all 50 templates -->
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="workspace-help" class="help-dialog" aria-labelledby="help-title"><h2 id="help-title">Bắt đầu chương tiếp theo.</h2><p>Mọi thay đổi được lưu tự động trên trình duyệt của thiết bị này.</p><ol><li>Điền thông tin và kinh nghiệm trong <b>Nội dung</b>.</li><li>Chọn bố cục, màu sắc và kiểu chữ trong <b>Thiết kế</b>.</li><li>Tìm phong cách phù hợp trong <b>Thư viện mẫu</b>.</li><li>Chọn <b>Xuất PDF</b>, rồi lưu dưới dạng PDF.</li></ol><p>Hồ sơ mẫu dùng dữ liệu minh họa. Thay bằng thông tin của bạn trước khi xuất.</p><button class="primary-button" onclick="document.getElementById('workspace-help').close()">Bắt đầu chỉnh sửa <i class="fa-solid fa-arrow-right"></i></button></dialog>
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <!-- Classic scripts share the existing state and event handlers; keep this load order. -->
+  <script defer src="./js/data/role-presets.js"></script>
+  <script defer src="./js/core/state.js"></script>
+  <script defer src="./js/data/templates.js"></script>
+  <script defer src="./js/features/editor/cv-renderer.js"></script>
+  <script defer src="./js/features/editor/editor.js"></script>
+  <script defer src="./js/features/templates/gallery.js"></script>
+  <script defer src="./js/features/home/home.js"></script>
+  <script defer src="./js/ui/navigation.js"></script>
+  <script defer src="./js/core/workspace.js"></script>
+  <script defer src="./js/services/draft-storage.js"></script>
+  <script defer src="./js/ui/theme.js"></script>
+  <script defer src="./js/features/auth/account.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

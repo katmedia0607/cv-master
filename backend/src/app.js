@@ -4,6 +4,7 @@ import { frontendRoot } from './config/paths.js';
 import { createApiRouter } from './api/router.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAuthRouter } from './modules/auth/auth-routes.js';
+import { createAnalysisRouter } from './modules/analysis/analysis-routes.js';
 import { createResumeRouter } from './modules/resumes/resume-routes.js';
 
 export function createApp({ config = {}, pool } = {}) {
@@ -21,11 +22,11 @@ export function createApp({ config = {}, pool } = {}) {
     next();
   });
 
-  app.use('/api/v1/resumes', (request, response, next) => {
+  app.use(['/api/v1/resumes', '/api/v1/audits', '/api/v1/jd-matches', '/api/v1/analysis-runs', '/api/v1/imports'], (request, response, next) => {
     response.set('Cache-Control', 'no-store');
     next();
   });
-  app.use('/api/v1', express.json({ limit: '1mb' }), createApiRouter(auth.router, resumeRouter));
+  app.use('/api/v1', express.json({ limit: '1mb' }), createApiRouter(auth.router, resumeRouter, createAnalysisRouter(auth, pool)));
 
   // Chỉ công khai frontend; backend, .env và storage không nằm trong static root.
   app.use(express.static(frontendRoot, { dotfiles: 'ignore' }));

@@ -393,6 +393,12 @@
     renderAccess();
   };
 
+  window.analysisAccount = () => ({
+    owner: accountId,
+    base: current ? {id:current.id, version:current.version} : null,
+    clean: Boolean(current && current.snapshot === JSON.stringify(workspaceSnapshot())),
+  });
+
   window.initializeSavedResumes = () => {
     const dialog = $('saved-resumes-dialog');
     const opener = $('open-saved-resumes');

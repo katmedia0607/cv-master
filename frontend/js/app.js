@@ -16,10 +16,10 @@
       window.addEventListener('resize', fitPreview);
       window.addEventListener('pagehide', saveDraft);
       document.addEventListener('keydown', event => {
-        if ((event.metaKey || event.ctrlKey) && /^[1-2]$/.test(event.key) &&
+        if ((event.metaKey || event.ctrlKey) && /^[1-4]$/.test(event.key) &&
             !document.body.classList.contains('account-page-open') && !document.querySelector('dialog[open]')) {
           event.preventDefault();
-          switchTab(['builder', 'templates'][Number(event.key) - 1]);
+          switchTab(['builder', 'templates', 'fixer', 'jd'][Number(event.key) - 1]);
         }
       });
       document.querySelectorAll('i.fa-solid, i.fa-regular').forEach(icon => icon.setAttribute('aria-hidden', 'true'));
@@ -40,6 +40,7 @@
       syncFormInputsFromData();
       renderTemplatesGallery();
       renderHomeFeaturedTemplates();
+      resetAnalysisWorkspace();
       initializeWorkspace();
       initializeSavedResumes();
       initializeAccount();

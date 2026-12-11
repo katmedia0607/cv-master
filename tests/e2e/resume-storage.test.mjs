@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { chromium } from 'playwright';
 import pg from 'pg';
@@ -254,5 +255,49 @@ test('CV storage in Chromium with PostgreSQL', async t => {
     await page.getByRole('button', { name: 'Xóa CV ' + label, exact: true }).click();
     assert.equal((await response).status(), 204);
     assert.equal(await stored(), undefined);
+  });
+
+  await t.test('imports a real Word CV, matches the extracted text and reopens its private history', async () => {
+    await builder(page,origin);
+    await page.locator('#tab-fixer').click();
+    await page.locator('#cv-file-upload').setInputFiles(fileURLToPath(new URL('../../backend/tests/fixtures/imports/sample.docx',import.meta.url)));
+    await page.locator('#upload-status-text').filter({hasText:'Đã đọc'}).waitFor();
+    assert.match(await page.locator('#raw-cv-textarea').inputValue(),/Nguyễn An/);
+    await page.locator('#btn-run-audit').click();
+    await page.locator('#upload-status-text').filter({hasText:'Đã lưu kết quả'}).waitFor();
+    await page.locator('#tab-jd').click();
+    await page.locator('#jd-source').selectOption('text');
+    await page.locator('#jd-input-text').fill('SQL và Docker');
+    await page.getByRole('button',{name:'Phân tích độ phù hợp'}).click();
+    await page.locator('#jd-match-percent').filter({hasText:'50%'}).waitFor();
+    await page.locator('#view-jd').getByText('Lịch sử phân tích',{exact:true}).click();
+    await page.locator('#analysis-history-list button').filter({hasText:'JD · sample.docx'}).click();
+    await page.locator('#analysis-history-detail').filter({hasText:'SQL và Docker'}).waitFor();
+    assert.match(await page.locator('#analysis-history-detail').innerText(),/Nguyễn An/);
+    await page.locator('#analysis-history').getByRole('button',{name:'Đóng'}).click();
+    await page.locator('#jd-add-all').click();
+    await page.locator('#jd-match-percent').filter({hasText:'100%'}).waitFor();
+    assert.match(await page.locator('#raw-cv-textarea').inputValue(),/Docker/);
+  });
+
+  await t.test('ATS applies edits to the analyzed source and rejects an outdated builder suggestion',async()=>{
+    await page.locator('#tab-fixer').click();
+    await page.locator('#raw-cv-textarea').fill('Dòng  Javascript.\nDòng  Javascript.');
+    await page.locator('#btn-run-audit').click();
+    await page.locator('#audit-issues-list button').first().click();
+    await page.waitForFunction(()=>document.querySelector('#raw-cv-textarea').value==='Dòng JavaScript.\nDòng  Javascript.');
+    await page.locator('#fix-all').click();
+    await page.waitForFunction(()=>document.querySelector('#raw-cv-textarea').value==='Dòng JavaScript.\nDòng JavaScript.');
+    await page.locator('#tab-builder').click();
+    await page.locator('#inp-summary').fill('Javascript  và SQL');
+    await page.locator('#tab-fixer').click();
+    await page.getByRole('button',{name:'Quét CV đang soạn'}).click();
+    await page.locator('#audit-issues-list button').first().waitFor();
+    await page.locator('#tab-builder').click();
+    await page.locator('#inp-summary').fill('Nội dung mới');
+    await page.locator('#tab-fixer').click();
+    await page.locator('#fix-all').click();
+    await page.locator('#app-toast').filter({hasText:'Nguồn đã thay đổi'}).waitFor();
+    assert.equal(await page.locator('#inp-summary').inputValue(),'Nội dung mới');
   });
 });

@@ -50,6 +50,7 @@ const resumeDocument = z.strictObject({
   customAvatarUrl: z.string(),
 });
 
+export const cvDataSchema = resumeDocument.shape.cvData;
 export const createResumeInput = z.strictObject({ label, document: resumeDocument });
 export const updateResumeInput = createResumeInput.extend({ version });
 export const deleteResumeInput = z.strictObject({ version });

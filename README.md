@@ -7,6 +7,14 @@ CV Master là ứng dụng tạo, lưu và xuất CV. Bạn có thể chọn m�
 - Đăng nhập rồi mở **Trình tạo CV → CV đã lưu** để tạo, mở, cập nhật hoặc xóa một CV trong PostgreSQL. Tùy chọn **Tự động lưu CV này vào tài khoản** áp dụng cho hồ sơ đang mở trong tab đó.
 - Khi mất mạng, bạn có thể tiếp tục sửa CV trong tab đang mở. Khi hai tab cùng sửa một phiên bản, chọn **Lưu bản mới** để giữ phần vừa chỉnh hoặc **Mở bản mới nhất** để dùng nội dung trên máy chủ.
 
+## Kiểm tra và so khớp CV
+
+- Mở **Kiểm tra ATS** để phân tích CV đang soạn, dán văn bản hoặc tải tệp TXT, MD, JSON, DOC, DOCX hay PDF có lớp văn bản. Mỗi tệp tối đa 5 MiB. PDF dạng ảnh cần được nhận dạng văn bản trước khi tải lên.
+- Mở **So khớp công việc**, chọn nguồn CV và dán mô tả công việc để xem các kỹ năng khớp, kỹ năng còn thiếu và trích đoạn làm căn cứ. Điểm được tính theo bộ quy tắc của CV Master.
+- Khách có thể xem kết quả ngay. Người đã đăng nhập có thể mở **Lịch sử phân tích** để xem lại kết quả cùng nội dung CV và mô tả công việc tại thời điểm kiểm tra.
+
+[Tài liệu nhập CV](backend/src/modules/documents/README.md) · [API phân tích và lịch sử](backend/src/modules/analysis/README.md)
+
 ## Chạy trên máy
 
 Cần Node.js 24 hoặc 26 và npm. Chạy tại thư mục dự án:

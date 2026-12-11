@@ -59,6 +59,7 @@ function replaceWorkspaceWithSavedResume(draft) {
   document.querySelector('#view-builder input[type="file"]').value = '';
   syncFormInputsFromData();
   renderTemplatesGallery();
+  resetAnalysisWorkspace();
   syncPreviewDocumentName();
   saveDraft();
 }
@@ -69,6 +70,8 @@ function transitionWorkspaceAccount(user) {
 
   saveDraft();
   activeDraftKey = nextKey;
+  const jdInput = document.getElementById('jd-input-text');
+  jdInput.value = jdInput.defaultValue;
   workspaceRevision += 1;
   document.querySelector('#view-builder input[type="file"]').value = '';
   document.getElementById('app-toast')?.remove();
@@ -76,6 +79,7 @@ function transitionWorkspaceAccount(user) {
   restoreDraft();
   syncFormInputsFromData();
   renderTemplatesGallery();
+  resetAnalysisWorkspace();
 }
 
 function hasGuestWorkspaceDraft() {
@@ -100,6 +104,7 @@ function importGuestWorkspaceDraft() {
   clearSavedResumeSelection();
   syncFormInputsFromData();
   renderTemplatesGallery();
+  resetAnalysisWorkspace();
   switchTab('builder');
   showToast('Đã dùng bản nháp khách cho tài khoản này.');
   return true;

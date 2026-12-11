@@ -67,3 +67,108 @@ html{scroll-behavior:smooth}body{background:var(--surface)!important;color:var(-
   .zoom-slider::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px}
   .zoom-slider::-moz-range-thumb{width:12px;height:12px}
 }
+
+/* Kiểm tra ATS và so khớp công việc */
+.preview-ats { margin-left: auto; display: flex; gap: 5px; align-items: center; font-size: 8px; color: rgb(146, 165, 150); background: rgb(237, 244, 240); border: 1px solid rgb(225, 236, 229); padding: 5px 7px; border-radius: 5px; }
+.preview-ats > i:last-child { font-size: 6px; color: rgb(152, 178, 162); }
+#view-fixer, #view-jd { min-height: calc(-250px + 100vh); padding: 0px !important; }
+.app-main section:not(#view-builder) .ai-gradient { background: var(--accent) !important; box-shadow: none !important; }
+#view-fixer > div { gap: 24px; }
+#view-fixer > div > div:first-child > div { padding: 24px !important; }
+#view-fixer h2 { font-size: 18px; font-weight: 550; line-height: 1.6; }
+#view-fixer h2 + p { font-size: 9px; line-height: 1.8; margin-top: 7px; }
+#view-fixer label[for="cv-file-upload"] { background: rgb(250, 248, 254); border: 1px dashed rgb(220, 211, 235); min-height: 180px; padding: 20px; }
+#view-fixer label[for="cv-file-upload"] > div { background: rgb(238, 232, 247); color: rgb(176, 156, 207); width: 42px; height: 42px; }
+#view-fixer label[for="cv-file-upload"] p { font-size: 10px; line-height: 1.8; }
+#view-fixer label[for="cv-file-upload"] p:last-of-type { font-size: 9px; color: rgb(170, 162, 182); }
+#view-fixer > div > div:last-child > div:first-child { background: rgb(255, 255, 255) !important; color: var(--ink) !important; border-color: var(--line) !important; padding: 25px !important; }
+#view-fixer > div > div:last-child > div:first-child > div:first-child { align-items: flex-start; flex-direction: column; gap: 20px; }
+#view-fixer > div > div:last-child > div:first-child > div:first-child > div > div:first-child { box-shadow: none; width: 86px; height: 86px; background: rgb(247, 249, 247) !important; border: 1px solid rgb(220, 232, 223) !important; border-radius: 50% !important; }
+#audit-total-score { font-size: 29px; font-weight: 500; color: rgb(136, 169, 148) !important; }
+#audit-total-score + span { color: rgb(172, 184, 174); font-size: 7px; letter-spacing: 0.5px; }
+#audit-rank-badge { font-size: 8px; font-weight: 500; color: rgb(138, 167, 142) !important; background: rgb(240, 245, 240) !important; border-color: rgb(231, 238, 230) !important; }
+#audit-headline { font-size: 15px; font-weight: 550; line-height: 1.7; max-width: 300px; }
+#audit-subtext { color: rgb(168, 161, 176); line-height: 1.8; max-width: 300px; font-size: 9px !important; }
+#view-fixer button[onclick="fixAllDetectedErrors()"] { font-size: 10px; color: white; background: var(--accent); padding: 10px 15px; border-radius: 6px !important; box-shadow: none !important; }
+#view-fixer > div > div:last-child > div:first-child > div:last-child { border-color: var(--line); gap: 12px; }
+#view-fixer > div > div:last-child > div:first-child > div:last-child .text-slate-400 { color: rgb(169, 161, 179); font-size: 8px; }
+#view-fixer > div > div:last-child > div:first-child > div:last-child .bg-slate-800 { background: rgb(242, 240, 245); height: 4px; }
+#view-fixer > div > div:last-child > div:last-child h3 { font-size: 13px; font-weight: 500; }
+#issues-count-badge { font-size: 8px; padding: 5px 8px; white-space: nowrap; font-weight: 400; }
+#audit-issues-list h4 { font-size: 11px; }
+#audit-issues-list p { font-size: 10px; line-height: 1.8; }
+#view-jd > div { max-width: none; border-color: var(--line); padding: 28px !important; }
+#view-jd > div > div:first-child { align-items: flex-start; flex-wrap: wrap; }
+#view-jd > div > div:first-child > div:first-child > span { font-size: 8px; color: rgb(160, 138, 193); letter-spacing: 1.5px; font-weight: 500; }
+#view-jd h2 { font-size: 24px; font-weight: 550; }
+#view-jd h2 + p { font-size: 10px; line-height: 1.8; color: rgb(164, 154, 170); }
+#view-jd > div > div:first-child button { font-size: 9px; background: rgb(247, 245, 250); color: rgb(163, 149, 178); border: 1px solid rgb(239, 235, 244); font-weight: 400; padding: 7px 10px; border-radius: 5px !important; }
+#view-jd label { font-size: 10px; font-weight: 500; color: rgb(161, 149, 173); }
+#view-jd textarea { line-height: 1.9; min-height: 270px; background: rgb(252, 251, 253); font-size: 11px !important; }
+#view-jd .md\:col-span-6.bg-slate-50 { background: rgb(252, 251, 253); border-color: rgb(238, 235, 243); border-radius: 9px; }
+#jd-match-percent { color: rgb(157, 135, 195); font-weight: 500; font-size: 30px; }
+#view-jd .h-3 { height: 5px; background: rgb(238, 235, 244); }
+#view-jd h4 { font-size: 10px; font-weight: 500; }
+#view-jd #jd-matched-keywords > span, #view-jd #jd-missing-keywords > button { padding: 5px 8px; font-weight: 400; border-radius: 5px; font-size: 9px !important; }
+#view-jd button[onclick="addAllMissingKeywordsToCv()"] { font-size: 10px; padding: 11px; background: var(--accent); box-shadow: none !important; }
+@media (max-width: 1240px) {
+#view-fixer > div { grid-template-columns: 1fr 1.2fr !important; }
+#view-fixer > div > div { grid-column: auto !important; }
+}
+@media (max-width: 940px) {
+.preview-ats { font-size: 7px; padding: 4px 5px; gap: 4px; }
+.preview-ats > i:last-child { display: none; }
+#view-fixer > div { grid-template-columns: 1fr !important; }
+#view-fixer > div > div:last-child > div:first-child > div:first-child { flex-direction: row; align-items: center; }
+#view-jd > div > div:last-child { grid-template-columns: 1fr !important; }
+#view-jd > div > div:last-child > div { grid-column: auto !important; }
+}
+@media (max-width: 759px) {
+.preview-ats { font-size: 8px; }
+#view-fixer > div > div:last-child > div:first-child > div:first-child { flex-direction: column; align-items: flex-start; }
+#view-fixer h2 { font-size: 16px; }
+#view-fixer .grid.grid-cols-2 { grid-template-columns: 1fr 1fr !important; }
+#view-fixer > div > div:last-child > div:last-child { padding: 20px !important; }
+#view-fixer > div > div:last-child > div:last-child > div:first-child { flex-wrap: wrap; gap: 10px; }
+#view-jd > div { padding: 22px !important; }
+#view-jd h2 { font-size: 21px; }
+#view-jd textarea { font-size: 11px !important; }
+}
+.preview-ats { font-size: 9px; color: rgb(117, 156, 133); }
+#view-fixer label[for="cv-file-upload"] p { font-size: 12px; }
+#view-fixer label[for="cv-file-upload"] p:last-of-type { font-size: 10px; }
+#view-fixer h2 + p { font-size: 11px; }
+#view-fixer > div > div:last-child > div:first-child > div:last-child .text-slate-400 { font-size: 10px; }
+#audit-subtext { font-size: 11px !important; }
+#view-jd h2 + p { font-size: 12px; }
+#view-jd label { font-size: 12px; }
+#view-jd h4 { font-size: 12px; }
+@media (max-width: 940px) {
+.preview-ats { font-size: 8px; }
+}
+@media (max-width: 759px) {
+.preview-ats { font-size: 9px; }
+}
+#view-fixer .audit-issue { background: rgb(252, 251, 253) !important; border-color: rgb(236, 232, 241) !important; padding: 18px !important; }
+.audit-issue .issue-heading { background: rgb(243, 238, 248) !important; color: rgb(154, 122, 177) !important; font-size: 10px !important; font-weight: 500 !important; border-radius: 4px !important; padding: 4px 7px !important; }
+.audit-issue .issue-apply { background: white !important; color: rgb(154, 127, 176) !important; border: 1px solid rgb(229, 220, 239) !important; border-radius: 5px !important; font-size: 10px !important; padding: 5px 8px !important; box-shadow: none !important; }
+.audit-issue .issue-apply:hover { background: rgb(242, 237, 249) !important; }
+#audit-issues-list .issue-before { background: rgb(250, 247, 248); border-color: rgb(238, 230, 233); color: rgb(157, 139, 149); border-radius: 7px; }
+#audit-issues-list .issue-after { background: rgb(245, 248, 246); border-color: rgb(230, 237, 232); color: rgb(141, 156, 146); border-radius: 7px; }
+#audit-issues-list .issue-before > div { font-size: 8px; color: rgb(180, 154, 167); font-weight: 500; letter-spacing: 0.3px; }
+#audit-issues-list .issue-after > div { font-size: 8px; color: rgb(152, 175, 159); font-weight: 500; letter-spacing: 0.3px; }
+#audit-issues-list .issue-before > p { font-size: 11px; line-height: 1.8; text-decoration: none; color: rgb(154, 137, 147); }
+#audit-issues-list .issue-after > p { font-size: 11px; line-height: 1.8; font-weight: 400; color: rgb(114, 136, 122); }
+#issues-count-badge { font-size: 9px; font-weight: 500; background: rgb(246, 239, 243) !important; color: rgb(177, 143, 161) !important; }
+#view-fixer #metric-ats, #view-fixer #metric-impact, #view-fixer #metric-verbs, #view-fixer #metric-grammar { font-size: 10px; font-weight: 500; }
+#view-fixer #bar-ats, #view-fixer #bar-grammar { background: rgb(172, 198, 183); }
+#view-fixer #bar-impact { background: rgb(186, 166, 208); }
+#view-fixer #bar-verbs { background: rgb(216, 201, 161); }
+#view-jd #jd-matched-keywords > span { background: rgb(240, 245, 241); color: rgb(125, 155, 135); }
+#view-jd #jd-missing-keywords > button { background: rgb(246, 239, 243); color: rgb(175, 139, 156); }
+#view-jd h4.text-emerald-700 { color: rgb(125, 155, 135); }
+#view-jd h4.text-rose-700 { color: rgb(175, 139, 156); }
+@media (max-width: 759px) {
+#view-fixer .audit-issue { padding: 14px !important; }
+}
+.preview-ats { color: rgb(113, 145, 125); }

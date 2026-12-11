@@ -142,3 +142,50 @@
   html[data-theme="dark"] .zoom-slider::-moz-range-progress{background:#b38bd5}
   html[data-theme="dark"] .zoom-slider::-moz-range-thumb{border-color:#241b2b;background:#b38bd5;box-shadow:0 0 0 1px #765a8b}
 }
+
+/* Kiểm tra ATS và so khớp công việc */
+@media screen {
+html[data-theme="dark"] .preview-ats { background: rgb(32, 49, 42); border-color: rgb(49, 74, 61); color: rgb(150, 186, 166); }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) :is(.bg-white, .bg-slate-50) { background: rgb(35, 26, 44) !important; border-color: rgb(68, 46, 80) !important; }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) :is(.text-slate-900, .text-slate-800, .text-slate-700) { color: rgb(214, 184, 232) !important; }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) :is(.text-slate-600, .text-slate-500, .text-slate-400, .text-slate-300) { color: rgb(179, 142, 200) !important; }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) :is(.border-slate-200, .border-slate-800) { border-color: rgb(67, 45, 79) !important; }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) :is(input, textarea) { background: rgb(30, 22, 39) !important; color: rgb(217, 185, 237) !important; border-color: rgb(75, 49, 88) !important; }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) textarea::placeholder { color: rgb(143, 107, 159); }
+html[data-theme="dark"] :is(#view-fixer, #view-jd) textarea:focus { border-color: rgb(165, 116, 191) !important; box-shadow: rgba(165, 116, 191, 0.082) 0px 0px 0px 3px !important; }
+html[data-theme="dark"] #view-fixer > div > div:first-child > div > div:first-child > div:last-child { background: rgb(41, 61, 49); color: rgb(164, 199, 175); }
+html[data-theme="dark"] #view-fixer label[for="cv-file-upload"] { background: rgb(41, 29, 53); border-color: rgb(103, 66, 116); }
+html[data-theme="dark"] #view-fixer label[for="cv-file-upload"] > div { background: rgb(68, 43, 80); color: rgb(200, 150, 223); }
+html[data-theme="dark"] #view-fixer label[for="cv-file-upload"] p:last-of-type { color: rgb(177, 138, 197); }
+html[data-theme="dark"] #view-fixer button[onclick="loadFlawedSampleCV()"] { background: rgb(56, 43, 34); border-color: rgb(96, 71, 50); color: rgb(214, 181, 144); }
+html[data-theme="dark"] #view-fixer button[onclick="analyzeCurrentBuilderCV()"] { background: rgb(52, 33, 63); color: rgb(200, 163, 219); }
+html[data-theme="dark"] #view-fixer > div > div:last-child > div:first-child { background: rgb(35, 26, 44) !important; color: rgb(230, 200, 246) !important; border-color: rgb(67, 44, 80) !important; }
+html[data-theme="dark"] #view-fixer > div > div:last-child > div:first-child > div:first-child > div > div:first-child { background: rgb(36, 50, 43) !important; border-color: rgb(60, 88, 72) !important; }
+html[data-theme="dark"] #audit-total-score { color: rgb(169, 202, 182) !important; }
+html[data-theme="dark"] #audit-total-score + span { color: rgb(135, 165, 146); }
+html[data-theme="dark"] #audit-rank-badge { background: rgb(42, 62, 49) !important; border-color: rgb(57, 83, 63) !important; color: rgb(164, 199, 171) !important; }
+html[data-theme="dark"] #audit-subtext { color: rgb(180, 146, 197) !important; }
+html[data-theme="dark"] #view-fixer > div > div:last-child > div:first-child > div:last-child .text-slate-400 { color: rgb(176, 139, 196); }
+html[data-theme="dark"] #view-fixer > div > div:last-child > div:first-child > div:last-child .bg-slate-800 { background: rgb(62, 45, 73); }
+html[data-theme="dark"] #view-fixer .audit-issue { background: rgb(43, 29, 53) !important; border-color: rgb(73, 48, 82) !important; }
+html[data-theme="dark"] #audit-issues-list .issue-heading { background: rgb(66, 43, 78) !important; color: rgb(211, 165, 232) !important; }
+html[data-theme="dark"] #audit-issues-list .issue-apply { background: rgb(55, 33, 63) !important; border-color: rgb(91, 53, 103) !important; color: rgb(211, 165, 232) !important; }
+html[data-theme="dark"] #audit-issues-list .issue-before { background: rgb(54, 36, 47); border-color: rgb(88, 52, 66); color: rgb(199, 152, 172); }
+html[data-theme="dark"] #audit-issues-list .issue-after { background: rgb(38, 58, 45); border-color: rgb(60, 87, 67); color: rgb(155, 188, 164); }
+html[data-theme="dark"] #audit-issues-list .issue-before > div { color: rgb(188, 128, 155); }
+html[data-theme="dark"] #audit-issues-list .issue-after > div { color: rgb(128, 172, 142); }
+html[data-theme="dark"] #audit-issues-list .issue-before > p { color: rgb(210, 167, 185); }
+html[data-theme="dark"] #audit-issues-list .issue-after > p { color: rgb(179, 208, 186); }
+html[data-theme="dark"] #issues-count-badge { background: rgb(65, 42, 57) !important; color: rgb(199, 152, 179) !important; }
+html[data-theme="dark"] #view-jd > div { background: rgb(35, 26, 44) !important; border-color: rgb(68, 46, 80) !important; }
+html[data-theme="dark"] #view-jd h2 { color: rgb(229, 200, 245); }
+html[data-theme="dark"] #view-jd h2 + p, html[data-theme="dark"] #view-jd label { color: rgb(186, 150, 204); }
+html[data-theme="dark"] #view-jd > div > div:first-child button { background: rgb(51, 32, 62); color: rgb(189, 150, 208); border-color: rgb(80, 49, 92); }
+html[data-theme="dark"] #view-jd .md\:col-span-6.bg-slate-50 { border-color: rgb(72, 48, 82); background: rgb(42, 28, 52) !important; }
+html[data-theme="dark"] #jd-match-percent { color: rgb(208, 160, 235); }
+html[data-theme="dark"] #view-jd .h-3 { background: rgb(72, 47, 85); }
+html[data-theme="dark"] #view-jd #jd-matched-keywords > span { background: rgb(45, 66, 51); color: rgb(178, 210, 185); }
+html[data-theme="dark"] #view-jd #jd-missing-keywords > button { background: rgb(75, 46, 64); color: rgb(223, 176, 202); }
+html[data-theme="dark"] #view-jd h4.text-emerald-700 { color: rgb(164, 199, 175); }
+html[data-theme="dark"] #view-jd h4.text-rose-700 { color: rgb(208, 160, 188); }
+}

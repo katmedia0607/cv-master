@@ -38,6 +38,8 @@
       <button onclick="switchTab('home')" id="tab-home" aria-label="Trang chủ" class="nav-tab is-active" aria-current="page"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
       <button onclick="switchTab('builder')" id="tab-builder" aria-label="Trình tạo CV" class="nav-tab"><i class="fa-solid fa-file-lines"></i><span>Trình tạo CV</span><span class="nav-shortcut">⌘ 1</span></button>
       <button onclick="switchTab('templates')" id="tab-templates" aria-label="Thư viện mẫu" class="nav-tab"><i class="fa-solid fa-table-cells-large"></i><span>Thư viện mẫu</span><span class="nav-count">50</span></button>
+      <button onclick="switchTab('fixer')" id="tab-fixer" aria-label="Kiểm tra ATS" class="nav-tab"><i class="fa-solid fa-shield-halved"></i><span>Kiểm tra ATS</span><span id="header-ats-badge" class="nav-count">—</span></button>
+      <button onclick="switchTab('jd')" id="tab-jd" aria-label="So khớp công việc" class="nav-tab"><i class="fa-solid fa-crosshairs"></i><span>So khớp công việc</span></button>
     </nav>
     <div class="sidebar-bottom">
       <button class="sidebar-help" aria-label="Hướng dẫn sử dụng" onclick="showHelp()"><i class="fa-solid fa-circle-question"></i><span>Hướng dẫn sử dụng</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
@@ -352,7 +354,7 @@
       <!-- RIGHT PANE: REAL-TIME LIVE A4 PREVIEW STUDIO (7 Cols) -->
       <div id="right-preview-pane" class="bg-slate-200/85 flex flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto relative">
 
-        <div id="preview-toolbar" class="preview-toolbar"><div class="preview-label"><i class="fa-solid fa-eye"></i><span>Bản xem trước</span></div><span class="live-label"><span></span> Trực tiếp</span></div>
+        <div id="preview-toolbar" class="preview-toolbar"><div class="preview-label"><i class="fa-solid fa-eye"></i><span>Bản xem trước</span></div><span class="live-label"><span></span> Trực tiếp</span><button onclick="switchTab('fixer')" class="preview-ats"><i class="fa-solid fa-shield-halved"></i><span id="toolbar-ats-text">—</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
         <div class="preview-template-row"><div><span class="paper-icon"><i class="fa-solid fa-file-lines"></i></span><span id="preview-document-name">CV_mau</span><span class="document-format">.pdf</span></div><button onclick="switchTab('templates')" title="Đổi mẫu CV"><span id="toolbar-template-indicator">Mẫu 01/50</span><i class="fa-solid fa-chevron-down"></i></button></div>
         <div id="preview-canvas" class="preview-canvas"><div id="a4-Wrapper" class="a4-scale-wrapper"><div id="a4-cv-sheet" class="a4-sheet"><!-- Live CV --></div></div><div class="paper-caption"><i class="fa-solid fa-lock"></i> Hồ sơ của bạn, dấu ấn của riêng bạn.</div></div>
         <div class="preview-footer">
@@ -415,8 +417,217 @@
       </div>
     </section>
 
+    <section id="view-fixer" class="hidden py-8 px-4 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- Left Column: Upload & Raw CV Text (5 Cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-display font-bold text-slate-900">Một hồ sơ tốt hơn, từng chi tiết.</h2>
+                <p class="text-xs text-slate-500">Nhập TXT, MD, JSON, PDF, DOC, DOCX (tối đa 5 MiB) hoặc dán văn bản.</p>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-file-shield"></i>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <label for="cv-file-upload" ondragover="event.preventDefault()" ondrop="event.preventDefault(); importCvFile(event.dataTransfer.files[0])" class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group">
+              <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-700">Kéo thả tệp CV hoặc <span class="text-indigo-600 underline">Chọn file từ máy</span></p>
+              <p class="text-xs text-slate-400 mt-1">Đọc văn bản để bạn kiểm tra trước khi phân tích. Tệp gốc chỉ được xử lý tạm thời.</p>
+              <input id="cv-file-upload" type="file" accept=".txt,.md,.json,.pdf,.doc,.docx" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+
+            <!-- Quick Test Buttons -->
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+              <button onclick="loadFlawedSampleCV()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                <span>Nạp thử "CV Nhiều Lỗi"</span>
+              </button>
+              <button onclick="analyzeCurrentBuilderCV()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Quét CV đang soạn</span>
+              </button>
+            </div>
+
+            <!-- Raw CV Textarea -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between mb-1">
+                <label for="raw-cv-textarea" class="text-xs font-bold text-slate-600">Nội dung CV cần phân tích</label>
+                <span id="upload-status-text" role="status" class="text-[11px] font-semibold text-indigo-600">Sẵn sàng phân tích</span>
+              </div>
+              <textarea id="raw-cv-textarea" maxlength="100000" oninput="++importRevision; auditBuilder=false; importedName=''; resetAudit(); resetJd(); analysisEl('upload-status-text').textContent='Văn bản đã chỉnh sửa'" rows="8" class="w-full p-3.5 text-xs rounded-2xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none font-mono bg-slate-50 leading-relaxed" placeholder="Dán văn bản CV hoặc chọn tệp từ máy…"></textarea>
+            </div>
+
+            <button id="btn-run-audit" onclick="runAiCvAudit()" class="w-full mt-4 py-3.5 rounded-2xl ai-gradient text-white font-bold text-sm shadow-lg shadow-indigo-500/25 hover:opacity-95 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              <span>Phân tích hồ sơ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: ATS Score Dashboard & Before/After Fixer (7 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- ATS Score Card -->
+          <div class="bg-[#0F172A] text-white rounded-3xl p-6 shadow-xl border border-slate-800">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div class="flex items-center gap-5">
+                <div class="w-24 h-24 rounded-3xl bg-slate-800/90 border-2 border-emerald-400 flex flex-col items-center justify-center shrink-0 shadow-inner">
+                  <span id="audit-total-score" class="text-3xl font-display font-extrabold text-emerald-400">—</span>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">/ 100 ĐIỂM</span>
+                </div>
+                <div>
+                  <span id="audit-rank-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Đánh giá tham khảo</span>
+                  <h3 id="audit-headline" class="text-lg sm:text-xl font-display font-bold mt-1.5">Điểm theo bộ quy tắc ATS</h3>
+                  <p id="audit-subtext" class="text-xs text-slate-300 mt-1 leading-relaxed">Chọn nguồn CV rồi phân tích.</p>
+                </div>
+              </div>
+              <button id="fix-all" onclick="fixAllDetectedErrors()" disabled class="shrink-0 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Áp dụng tất cả gợi ý</span>
+              </button>
+            </div>
+
+            <!-- 4 Progress Bars -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-slate-800">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Tương thích ATS</span>
+                  <span id="metric-ats" class="font-bold text-emerald-400">—</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-ats" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Số liệu STAR</span>
+                  <span id="metric-impact" class="font-bold text-indigo-400">—</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-impact" class="h-full bg-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Động từ hành động</span>
+                  <span id="metric-verbs" class="font-bold text-amber-400">—</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-verbs" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Trình bày</span>
+                  <span id="metric-grammar" class="font-bold text-emerald-400">—</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-grammar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Before vs. After Issues List -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-display font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-code-compare text-indigo-600"></i>
+                <span>Những điểm có thể cải thiện</span>
+              </h3>
+              <span id="issues-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">—</span>
+            </div>
+
+            <button type="button" class="secondary-button" onclick="openAnalysisHistory()">Lịch sử phân tích</button>
+            <div id="audit-issues-list" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         TAB 4: JD MATCHER (SO KHỚP MÔ TẢ CÔNG VIỆC)
+         =============================================================== -->
+    <section id="view-jd" class="hidden py-8 px-4 sm:px-8">
+      <div class="max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase text-pink-600 tracking-wider">KẾT NỐI VỚI CƠ HỘI</span>
+            <h2 class="text-2xl font-display font-bold text-slate-900 mt-1">Đúng hồ sơ. Đúng cơ hội.</h2>
+            <p class="text-xs text-slate-500 mt-1">Phân tích tỷ lệ khớp từ khóa giữa CV của bạn và yêu cầu của nhà tuyển dụng.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadSampleJD('frontend')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">JD Mẫu: Senior React/Next.js</button>
+            <button onclick="loadSampleJD('marketing')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">JD Mẫu: Growth Marketing</button>
+            <button onclick="loadSampleJD('finance')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">JD Mẫu: Senior FP&A</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
+          <div class="md:col-span-6">
+            <label class="block text-xs font-bold text-slate-700 mb-2">Mô tả công việc (Job Description) mục tiêu:</label>
+            <select id="jd-source" aria-label="Nguồn CV cho JD" onchange="resetJd()"><option value="builder">CV đang soạn</option><option value="text">Văn bản từ màn hình Kiểm tra ATS</option></select>
+            <textarea id="jd-input-text" maxlength="30000" oninput="resetJd()" rows="10" class="w-full p-4 text-xs rounded-2xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed bg-slate-50">Yêu cầu ứng viên Senior Full-stack Engineer:
+- Có ít nhất 4 năm kinh nghiệm phát triển web với React.js, Next.js, TypeScript và Node.js.
+- Thành thạo thiết kế hệ thống Microservices, RESTful API, GraphQL và cơ sở dữ liệu PostgreSQL, Redis.
+- Có kinh nghiệm triển khai CI/CD, Docker, Kubernetes trên nền tảng AWS.
+- Kỹ năng tối ưu hiệu năng hệ thống (Performance Optimization) và làm việc theo mô hình Agile Scrum.</textarea>
+            <button type="button" class="secondary-button" onclick="openAnalysisHistory()">Lịch sử phân tích</button>
+            <p id="jd-status" role="status"></p>
+            <button onclick="analyzeJdMatch()" class="w-full mt-3 py-3.5 rounded-2xl ai-gradient text-white font-bold text-xs sm:text-sm shadow-md hover:opacity-95 transition">
+              <i class="fa-solid fa-magnifying-glass-plus mr-1.5"></i> Phân tích độ phù hợp
+            </button>
+          </div>
+
+          <div class="md:col-span-6 bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Tỷ lệ khớp JD hiện tại</span>
+                <span id="jd-match-percent" class="text-3xl font-display font-extrabold text-indigo-600">—</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-6">
+                <div id="jd-match-bar" class="h-full ai-gradient rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+
+              <div class="mb-5">
+                <h4 class="text-xs font-bold text-emerald-700 mb-2.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i> Từ khóa đã có trong CV của bạn:
+                </h4>
+                <div id="jd-matched-keywords" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold text-rose-700 mb-2.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-exclamation"></i> Kỹ năng còn thiếu · chỉ thêm nếu bạn có kinh nghiệm
+                </h4>
+                <div id="jd-missing-keywords" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <button id="jd-add-all" onclick="addAllMissingKeywordsToCv()" disabled class="mt-6 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Thêm các từ khóa vào kỹ năng</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <dialog id="analysis-history" class="saved-resumes-dialog" aria-labelledby="analysis-history-title">
+    <header class="saved-resumes-header"><h2 id="analysis-history-title">Lịch sử phân tích</h2><form method="dialog"><button type="submit" class="secondary-button">Đóng</button></form></header>
+    <div class="saved-resumes-body"><p id="analysis-history-status" role="status"></p><div id="analysis-history-list"></div><div id="analysis-history-detail" class="analysis-evidence"></div></div>
+  </dialog>
   <dialog id="workspace-help" class="help-dialog" aria-labelledby="help-title"><h2 id="help-title">Bắt đầu chương tiếp theo.</h2><p>Mọi thay đổi được lưu tự động trên trình duyệt của thiết bị này.</p><ol><li>Điền thông tin và kinh nghiệm trong <b>Nội dung</b>.</li><li>Chọn bố cục, màu sắc và kiểu chữ trong <b>Thiết kế</b>.</li><li>Tìm phong cách phù hợp trong <b>Thư viện mẫu</b>.</li><li>Chọn <b>Xuất PDF</b>, rồi lưu dưới dạng PDF.</li></ol><p>Hồ sơ mẫu dùng dữ liệu minh họa. Thay bằng thông tin của bạn trước khi xuất.</p><button class="primary-button" onclick="document.getElementById('workspace-help').close()">Bắt đầu chỉnh sửa <i class="fa-solid fa-arrow-right"></i></button></dialog>
   <dialog id="saved-resumes-dialog" class="saved-resumes-dialog" aria-labelledby="saved-resumes-title">
     <header class="saved-resumes-header">
@@ -479,6 +690,9 @@
   <script defer src="./js/ui/theme.js"></script>
   <script defer src="./js/features/auth/account.js"></script>
   <script defer src="./js/features/resumes/resumes.js"></script>
+  <script defer src="./js/features/analysis/workspace.js"></script>
+  <script defer src="./js/features/audit/audit.js"></script>
+  <script defer src="./js/features/jd-match/jd-match.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

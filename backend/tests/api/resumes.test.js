@@ -196,4 +196,27 @@ test('resumes with PostgreSQL', {
       assert.equal(invalid.body.error.code, 'INVALID_AVATAR');
     }
   });
+
+  await t.test('analysis history belongs to the account and pins the saved CV version and JD', async () => {
+    const {body:{resume}} = await create(owner,draft()).expect(201);
+    const source = {type:'saved', base:{id:resume.id, version:resume.version}};
+    const path = '/api/v1/jd-matches';
+    const payload = {source, jd:'SQL và Docker'};
+    await owner.client.post(path).send(payload).expect(403);
+    await other.client.post(path).set('X-CSRF-Token',other.token).send(payload).expect(404);
+    await owner.client.post(path).set('X-CSRF-Token',owner.token).set('X-Workspace-Account',other.user.id).send(payload).expect(409);
+    const {body:{run,result}} = await owner.client.post(path).set('X-CSRF-Token',owner.token).send(payload).expect(201);
+    assert.equal(result.score,50);
+    const url = '/api/v1/analysis-runs';
+    await request(app).get(url).expect(401);
+    await other.client.get(url+'/'+run.id).expect(404);
+    assert.deepEqual((await other.client.get(url).expect(200)).body.runs,[]);
+    const history = await request(makeApp()).get(url+'/'+run.id).set('Cookie',owner.cookie).expect(200);
+    assert.equal(history.body.run.input.jd, payload.jd);
+    assert.equal(history.body.run.version, resume.version);
+    assert.deepEqual(history.body.run.input.source.cvData, resume.document.cvData);
+    await owner.client.post(path).set('X-CSRF-Token',owner.token)
+      .send({...payload,source:{...source,base:{...source.base,version:2}}}).expect(409);
+    assert.equal((await owner.client.get(url).expect(200)).body.runs.length,1);
+  });
 });

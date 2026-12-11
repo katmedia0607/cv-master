@@ -32,7 +32,7 @@
     /* Print Exact A4 PDF Optimization */
     @media print {
       body * { visibility: hidden; }
-      #no-print-header, #left-editor-pane, #view-templates, #preview-toolbar {
+      #no-print-header, #left-editor-pane, #view-templates, #view-fixer, #view-jd, #preview-toolbar {
         display: none !important;
       }
       #view-builder, #right-preview-pane, #a4-Wrapper, #a4-cv-sheet, #a4-cv-sheet * {

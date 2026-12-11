@@ -197,3 +197,8 @@ body:not([data-view="builder"]) #resume-sync-status { display: none; }
 @media (max-width: 350px) {
   .saved-resumes-row { flex-wrap: wrap; }
 }
+
+.analysis-evidence { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 13px; }
+#analysis-history-list { display: grid; gap: 6px; }
+#analysis-history-list button { white-space: normal; text-align: left; justify-content: flex-start; }
+#jd-status, #jd-source { margin: 8px 0; font-size: 13px; }

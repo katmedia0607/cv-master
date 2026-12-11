@@ -5,8 +5,22 @@ const requestErrors = {
   'encoding.unsupported': [415, 'UNSUPPORTED_ENCODING', 'Cách mã hóa không được hỗ trợ.'],
 };
 
+export class HttpError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export function errorHandler(error, request, response, next) {
   if (response.headersSent) return next(error);
+
+  if (error instanceof HttpError) {
+    return response.status(error.status).json({
+      error: { code: error.code, message: error.message, requestId: request.requestId },
+    });
+  }
 
   const [status, code, message] = requestErrors[error.type]
     ?? [500, 'INTERNAL_ERROR', 'Máy chủ gặp lỗi. Vui lòng thử lại.'];

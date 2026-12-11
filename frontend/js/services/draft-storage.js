@@ -7,8 +7,9 @@ let draftTimer;
 function scheduleDraftSave() {
   clearTimeout(draftTimer);
   syncPreviewDocumentName();
-  document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-ellipsis"></i> Đang lưu…';
+  document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Đang lưu nháp trên máy…';
   draftTimer = setTimeout(saveDraft, 500);
+  window.queueResumeAutosave();
 }
 
 function workspaceSnapshot() {
@@ -17,13 +18,14 @@ function workspaceSnapshot() {
 
 function saveDraft() {
   clearTimeout(draftTimer);
+  window.rememberResumeInTab();
   try {
     localStorage.setItem(activeDraftKey, JSON.stringify(workspaceSnapshot()));
     unsavedDrafts.delete(activeDraftKey);
-    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-check"></i> Đã lưu bản nháp';
+    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Đã lưu nháp trên máy';
   } catch {
     unsavedDrafts.set(activeDraftKey, structuredClone(workspaceSnapshot()));
-    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Chưa lưu được';
+    document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Chưa lưu nháp trên máy';
   }
 }
 
@@ -49,6 +51,16 @@ function applyWorkspaceDraft(draft) {
 
 function restoreDraft() {
   applyWorkspaceDraft(readWorkspaceDraft(activeDraftKey));
+}
+
+function replaceWorkspaceWithSavedResume(draft) {
+  workspaceRevision += 1;
+  applyWorkspaceDraft(draft);
+  document.querySelector('#view-builder input[type="file"]').value = '';
+  syncFormInputsFromData();
+  renderTemplatesGallery();
+  syncPreviewDocumentName();
+  saveDraft();
 }
 
 function transitionWorkspaceAccount(user) {
@@ -85,6 +97,7 @@ function importGuestWorkspaceDraft() {
   }
   workspaceRevision += 1;
   applyWorkspaceDraft(guestDraft);
+  clearSavedResumeSelection();
   syncFormInputsFromData();
   renderTemplatesGallery();
   switchTab('builder');

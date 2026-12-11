@@ -11,7 +11,7 @@
     },
     register: {
       title: 'Đăng ký',
-      description: 'Tạo tài khoản để có bản nháp CV riêng trên thiết bị này.',
+      description: 'Tạo tài khoản để lưu và mở lại CV của bạn.',
       action: 'Tạo tài khoản',
       switchLabel: 'Bạn đã có tài khoản?',
       switchMode: 'login',
@@ -94,6 +94,7 @@
     const changed = state.user?.id !== user?.id;
     if (changed) await transitionWorkspaceAccount(user);
     state.user = user;
+    setSavedResumesAccount(user, state.config?.enabled ?? false);
     renderAccountIdentity();
   }
 
@@ -360,6 +361,9 @@
     leaveAccountPage(false);
   };
 
+  window.openWorkspaceLogin = source => showAccountPage('login', source);
+  window.refreshWorkspaceAccountSession = refreshAccountSession;
+
   window.initializeAccount = async () => {
     for (const trigger of document.querySelectorAll('.account-trigger')) {
       trigger.addEventListener('click', () => {
@@ -424,6 +428,7 @@
       state.config = { enabled: false };
     }
     await refreshAccountSession();
+    setSavedResumesAccount(state.user, state.config.enabled);
     handleAccountLocation();
     updateAccountAvailability();
     updateAccountControls();

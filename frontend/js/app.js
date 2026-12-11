@@ -17,7 +17,7 @@
       window.addEventListener('pagehide', saveDraft);
       document.addEventListener('keydown', event => {
         if ((event.metaKey || event.ctrlKey) && /^[1-2]$/.test(event.key) &&
-            !document.body.classList.contains('account-page-open')) {
+            !document.body.classList.contains('account-page-open') && !document.querySelector('dialog[open]')) {
           event.preventDefault();
           switchTab(['builder', 'templates'][Number(event.key) - 1]);
         }
@@ -41,5 +41,6 @@
       renderTemplatesGallery();
       renderHomeFeaturedTemplates();
       initializeWorkspace();
+      initializeSavedResumes();
       initializeAccount();
     });

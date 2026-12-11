@@ -23,6 +23,7 @@
   <link rel="stylesheet" id="workspace-theme-styles" href="./css/themes.css" />
   <link rel="stylesheet" href="./css/home.css" />
   <link rel="stylesheet" href="./css/auth.css" />
+  <link rel="stylesheet" href="./css/resumes.css" />
 </head>
 <body data-view="home" data-mobile-view="edit" class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white overflow-x-hidden">
 
@@ -152,8 +153,9 @@
     </section>
     <div class="page-heading">
       <div><div class="page-eyebrow"><span></span> SẴN SÀNG CHO CƠ HỘI TIẾP THEO</div><h1 id="page-title">Hồ sơ của tôi<span class="title-dot">.</span></h1><p id="page-description">Kể câu chuyện của bạn. Tạo dấu ấn riêng.</p></div>
-      <div class="page-actions"><span id="save-status" class="save-status" role="status"><i class="fa-solid fa-check"></i> Đã lưu bản nháp</span><button onclick="exportCvPdf()" class="primary-button"><i class="fa-solid fa-arrow-down"></i><span>Xuất PDF</span><span class="button-key">↗</span></button></div>
+      <div class="page-actions"><span id="save-status" class="save-status" role="status"><i class="fa-solid fa-check"></i> Đã lưu nháp trên máy</span><button id="open-saved-resumes" type="button" class="secondary-button" aria-haspopup="dialog"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>CV đã lưu</span></button><button onclick="exportCvPdf()" class="primary-button"><i class="fa-solid fa-arrow-down"></i><span>Xuất PDF</span><span class="button-key">↗</span></button></div>
     </div>
+    <p id="resume-sync-status" role="status" hidden></p>
     <div class="mobile-view-switch" role="group" aria-label="Chế độ biên tập"><button class="is-active" onclick="setMobileView('edit')" aria-label="Chỉnh sửa" aria-pressed="true" data-mobile-view="edit"><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa</button><button onclick="setMobileView('preview')" aria-label="Xem trước" aria-pressed="false" data-mobile-view="preview"><i class="fa-solid fa-eye"></i> Xem trước</button></div>
 
     <!-- ===============================================================
@@ -416,6 +418,52 @@
   </main>
 
   <dialog id="workspace-help" class="help-dialog" aria-labelledby="help-title"><h2 id="help-title">Bắt đầu chương tiếp theo.</h2><p>Mọi thay đổi được lưu tự động trên trình duyệt của thiết bị này.</p><ol><li>Điền thông tin và kinh nghiệm trong <b>Nội dung</b>.</li><li>Chọn bố cục, màu sắc và kiểu chữ trong <b>Thiết kế</b>.</li><li>Tìm phong cách phù hợp trong <b>Thư viện mẫu</b>.</li><li>Chọn <b>Xuất PDF</b>, rồi lưu dưới dạng PDF.</li></ol><p>Hồ sơ mẫu dùng dữ liệu minh họa. Thay bằng thông tin của bạn trước khi xuất.</p><button class="primary-button" onclick="document.getElementById('workspace-help').close()">Bắt đầu chỉnh sửa <i class="fa-solid fa-arrow-right"></i></button></dialog>
+  <dialog id="saved-resumes-dialog" class="saved-resumes-dialog" aria-labelledby="saved-resumes-title">
+    <header class="saved-resumes-header">
+      <div>
+        <h2 id="saved-resumes-title">CV đã lưu</h2>
+        <p>Bản nháp tự lưu trên máy. Bạn có thể lưu riêng một bản vào tài khoản.</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="saved-resumes-close" aria-label="Đóng CV đã lưu" autofocus><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </form>
+    </header>
+    <div class="saved-resumes-body">
+      <div id="saved-resumes-guest">
+        <p id="saved-resumes-guest-message"></p>
+        <button id="saved-resumes-login" type="button" class="primary-button" hidden>Đăng nhập</button>
+      </div>
+      <div id="saved-resumes-account" hidden>
+        <form id="saved-resume-form" class="saved-resume-form">
+          <fieldset id="saved-resume-fields">
+            <legend>Lưu CV đang chỉnh sửa</legend>
+            <p id="saved-resume-current" hidden></p>
+            <label id="resume-autosave-option" hidden><input type="checkbox" id="resume-autosave"> Tự động lưu CV này vào tài khoản</label>
+            <label for="saved-resume-label">Tên bản lưu</label>
+            <input id="saved-resume-label" name="label" type="text" maxlength="100" placeholder="Ví dụ, CV thực tập Frontend" required />
+            <div class="saved-resumes-actions">
+              <button type="submit" class="primary-button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Lưu bản mới</button>
+              <button id="saved-resume-update" type="button" class="secondary-button" hidden>Cập nhật bản đang mở</button>
+            </div>
+          </fieldset>
+        </form>
+        <div id="resume-sync-detail" hidden>
+          <p id="resume-sync-message" role="status"></p>
+          <button id="resume-sync-retry" type="button" class="secondary-button" hidden>Thử lưu lại</button>
+          <button id="resume-sync-latest" type="button" class="secondary-button" hidden>Mở bản mới nhất</button>
+        </div>
+        <section class="saved-resumes-library" aria-labelledby="saved-resumes-library-title">
+          <div class="saved-resumes-library-heading">
+            <h3 id="saved-resumes-library-title">Bản lưu trong tài khoản</h3>
+            <button id="saved-resumes-refresh" type="button" class="secondary-button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Làm mới</button>
+          </div>
+          <p id="saved-resumes-empty" hidden>Chưa có CV nào trong tài khoản.</p>
+          <ul id="saved-resumes-list" role="list" aria-labelledby="saved-resumes-library-title"></ul>
+        </section>
+      </div>
+      <p id="saved-resumes-status" class="saved-resumes-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </dialog>
   <!-- ================= APPLICATION LOGIC ================= -->
   <!-- Classic scripts share the existing state and event handlers; keep this load order. -->
   <script defer src="./js/data/role-presets.js"></script>
@@ -430,6 +478,7 @@
   <script defer src="./js/services/draft-storage.js"></script>
   <script defer src="./js/ui/theme.js"></script>
   <script defer src="./js/features/auth/account.js"></script>
+  <script defer src="./js/features/resumes/resumes.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

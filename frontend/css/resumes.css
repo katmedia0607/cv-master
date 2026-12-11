@@ -1,0 +1,199 @@
+body:not([data-view="builder"]) #open-saved-resumes {
+  display: none;
+}
+
+.saved-resumes-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: min(740px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--account-line);
+  border-radius: 16px;
+  background: var(--account-surface);
+  color: var(--account-text);
+  box-shadow: 0 20px 70px #1b112a40;
+  overflow: auto;
+}
+
+.saved-resumes-dialog::backdrop {
+  background: #18102375;
+  backdrop-filter: blur(2px);
+}
+
+.saved-resumes-dialog [hidden] { display: none; }
+
+.saved-resumes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 23px 24px 19px;
+  border-bottom: 1px solid var(--account-line);
+}
+
+.saved-resumes-header h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -.45px;
+}
+
+.saved-resumes-header p,
+.saved-resumes-body p {
+  color: var(--account-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.saved-resumes-header p { margin-top: 5px; }
+
+.saved-resumes-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--account-line);
+  border-radius: 8px;
+  color: var(--account-muted);
+}
+
+.saved-resumes-close:hover { background: var(--account-tint); }
+
+.saved-resumes-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px 24px 24px;
+}
+
+#saved-resumes-guest:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.saved-resume-form {
+  padding: 15px;
+  border: 1px solid var(--account-line);
+  border-radius: 12px;
+}
+
+.saved-resume-form fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: 8px;
+}
+
+.saved-resume-form legend,
+.saved-resumes-library h3 {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.saved-resume-form legend { margin-bottom: 8px; }
+.saved-resume-form label { font-size: 12px; }
+
+#resume-autosave-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#resume-autosave-option[hidden] { display: none; }
+#resume-autosave-option input { width: 16px; min-height: 16px; accent-color: var(--account-primary); }
+#resume-sync-status { margin: -12px 0 14px; font-size: 12px; color: var(--account-muted); }
+body:not([data-view="builder"]) #resume-sync-status { display: none; }
+#resume-sync-status[data-problem="true"], #resume-sync-detail[data-problem="true"] p { color: var(--account-error); }
+#resume-sync-detail { margin-top: 10px; }
+#resume-sync-detail button { margin-top: 6px; }
+
+.saved-resume-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--account-line);
+  border-radius: 8px;
+  background: var(--account-surface);
+  color: var(--account-text);
+  font-size: 14px;
+}
+
+.saved-resumes-dialog :focus-visible {
+  outline: 2px solid var(--account-link);
+  outline-offset: 2px;
+}
+
+.saved-resumes-dialog .primary-button,
+.saved-resumes-dialog .secondary-button {
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 12px;
+}
+
+.saved-resumes-dialog .primary-button {
+  border-color: var(--account-primary);
+  background: var(--account-primary);
+}
+
+.saved-resumes-dialog .primary-button:hover { background: var(--account-primary-hover); }
+
+.saved-resumes-dialog .secondary-button {
+  border-color: var(--account-line);
+  background: var(--account-surface);
+  color: var(--account-text);
+}
+
+.saved-resumes-dialog .secondary-button:hover { background: var(--account-tint); }
+.saved-resumes-dialog :disabled { cursor: wait; opacity: .6; }
+
+.saved-resumes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saved-resumes-library { margin-top: 18px; }
+
+.saved-resumes-library-heading,
+.saved-resumes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.saved-resumes-library-heading { margin-bottom: 8px; }
+
+#saved-resumes-list {
+  display: grid;
+  gap: 7px;
+}
+
+.saved-resumes-row {
+  padding: 8px 10px;
+  border: 1px solid var(--account-line);
+  border-radius: 9px;
+}
+
+.saved-resumes-row strong,
+#saved-resume-current {
+  overflow-wrap: anywhere;
+}
+
+.saved-resumes-row strong { font-size: 13px; }
+.saved-resumes-row time { display: block; color: var(--account-muted); font-size: 11px; }
+.saved-resumes-row .saved-resumes-actions { flex-shrink: 0; }
+.saved-resumes-dialog .saved-resumes-delete { color: var(--account-error); }
+
+.saved-resumes-body .saved-resumes-status:empty { margin: -14px 0 0; }
+
+.saved-resumes-body .saved-resumes-status[data-tone="error"] {
+  padding: 9px 10px;
+  border: 1px solid var(--account-error-line);
+  border-radius: 8px;
+  background: var(--account-error-bg);
+  color: var(--account-error);
+}
+
+@media (max-width: 460px) {
+  .saved-resumes-header { padding: 16px 16px 14px; }
+  .saved-resumes-body { padding: 16px; }
+  .saved-resume-form input { font-size: 16px; }
+}
+
+@media (max-width: 350px) {
+  .saved-resumes-row { flex-wrap: wrap; }
+}

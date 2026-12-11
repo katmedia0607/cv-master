@@ -4,13 +4,15 @@ import { frontendRoot } from './config/paths.js';
 import { createApiRouter } from './api/router.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAuthRouter } from './modules/auth/auth-routes.js';
+import { createResumeRouter } from './modules/resumes/resume-routes.js';
 
 export function createApp({ config = {}, pool } = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxyHops) app.set('trust proxy', config.trustProxyHops);
-  const { router, store } = createAuthRouter({ config, pool });
-  app.locals.closeAuthStore = () => store?.close();
+  const auth = createAuthRouter({ config, pool });
+  const resumeRouter = createResumeRouter(pool, auth);
+  app.locals.closeAuthStore = () => auth.store?.close();
 
   app.use((request, response, next) => {
     request.requestId = randomUUID();
@@ -19,7 +21,11 @@ export function createApp({ config = {}, pool } = {}) {
     next();
   });
 
-  app.use('/api/v1', express.json({ limit: '1mb' }), createApiRouter(router));
+  app.use('/api/v1/resumes', (request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api/v1', express.json({ limit: '1mb' }), createApiRouter(auth.router, resumeRouter));
 
   // Chỉ công khai frontend; backend, .env và storage không nằm trong static root.
   app.use(express.static(frontendRoot, { dotfiles: 'ignore' }));

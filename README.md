@@ -1,10 +1,11 @@
 # CV Master
 
-CV Master là ứng dụng tạo và xuất CV trên trình duyệt. Bản phát hành này gồm trang chủ, thư viện mẫu, trình chỉnh sửa CV, xem trước trực tiếp, xuất PDF và tài khoản email/mật khẩu.
+CV Master là ứng dụng tạo, lưu và xuất CV. Bạn có thể chọn mẫu trên trang chủ, chỉnh nội dung với bản xem trước trực tiếp, lưu nhiều CV trong tài khoản và xuất PDF.
 
 - Chọn mẫu, chỉnh nội dung, ảnh đại diện và kiểu trình bày, rồi chọn **Xuất PDF**. Trong hộp thoại in của trình duyệt, chọn **Lưu dưới dạng PDF**.
 - Chế độ khách và từng tài khoản có bản nháp riêng trong trình duyệt. Bạn có thể chọn **Dùng bản nháp khách** trong menu tài khoản để sao chép sang tài khoản đang dùng.
-- PostgreSQL lưu tài khoản và phiên đăng nhập. Bản nháp CV lưu trên thiết bị và phụ thuộc vào địa chỉ web đang mở.
+- Đăng nhập rồi mở **Trình tạo CV → CV đã lưu** để tạo, mở, cập nhật hoặc xóa một CV trong PostgreSQL. Tùy chọn **Tự động lưu CV này vào tài khoản** áp dụng cho hồ sơ đang mở trong tab đó.
+- Khi mất mạng, bạn có thể tiếp tục sửa CV trong tab đang mở. Khi hai tab cùng sửa một phiên bản, chọn **Lưu bản mới** để giữ phần vừa chỉnh hoặc **Mở bản mới nhất** để dùng nội dung trên máy chủ.
 
 ## Chạy trên máy
 
@@ -36,6 +37,8 @@ Mở Home và chọn **Đăng ký** để tạo tài khoản. Sau khi đăng nh�
 npm test
 ```
 
-Để chạy cả nhóm kiểm thử tài khoản, đặt `TEST_DATABASE_URL` đến một cơ sở dữ liệu PostgreSQL dùng riêng cho kiểm thử. Bộ kiểm thử tạo một schema tạm để kiểm tra migration, đăng ký, đăng nhập và phiên.
+Đặt `TEST_DATABASE_URL` trỏ đến PostgreSQL dành cho kiểm thử để chạy đầy đủ các ca tài khoản và lưu CV. Mỗi bộ kiểm thử tích hợp tạo và dọn một schema riêng.
+
+Để thử toàn bộ luồng trên trình duyệt, chạy `npx playwright install chromium` một lần rồi chạy `npm run test:e2e` với cùng `TEST_DATABASE_URL`. Nếu máy đã có Google Chrome, dùng `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`. [Tài liệu API lưu CV](backend/src/modules/resumes/README.md)
 
 HTML, CSS và JavaScript nằm trong `frontend/`. Express, migration PostgreSQL và kiểm thử nằm trong `backend/`.

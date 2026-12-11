@@ -4,7 +4,7 @@ import { csrfSync } from 'csrf-sync';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { AuthError, authRequired, handleAuthError, invalidCredentials } from './auth-errors.js';
+import { AuthError, authRequired, handleAuthError, handleCsrfError, invalidCredentials } from './auth-errors.js';
 import { createLocalAccount, findAccount, publicAccount } from './auth-repository.js';
 import { createSessionMiddleware, endSession, establishSession, requireAccount } from './auth-session.js';
 
@@ -109,10 +109,6 @@ export function createAuthRouter({ config = {}, pool } = {}) {
     clearCookie(response);
     response.status(204).end();
   });
-  router.use((error, request, response, next) => {
-    if (error.code === 'CSRF_INVALID') return next(new AuthError(403, error.code, error.message));
-    next(error);
-  });
-  router.use(authDatabaseErrors, handleAuthError);
-  return { router, store };
+  router.use(handleCsrfError, authDatabaseErrors, handleAuthError);
+  return { router, store, sessionMiddleware: middleware, csrfProtection: csrfSynchronisedProtection, requireSignedIn };
 }

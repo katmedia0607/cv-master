@@ -13,6 +13,10 @@
     "dev": "npm run dev --workspace @cv-master/backend",
     "start": "npm run start --workspace @cv-master/backend",
     "test": "npm run test --workspace @cv-master/backend",
-    "db:migrate": "npm run db:migrate --workspace @cv-master/backend"
+    "db:migrate": "npm run db:migrate --workspace @cv-master/backend",
+    "test:e2e": "node --test tests/e2e/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
   }
 }

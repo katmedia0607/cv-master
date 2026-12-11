@@ -59,3 +59,7 @@
         margin: 0;
       }
     }
+
+.cv-additional-info { margin: 1rem 0; overflow-wrap: anywhere; }
+.cv-additional-info h2 { font-size: .75rem; font-weight: 750; margin-bottom: .35rem; }
+.cv-additional-info p { white-space: pre-wrap; font-size: .75rem; line-height: 1.6; }

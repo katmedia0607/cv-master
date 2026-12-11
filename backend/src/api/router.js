@@ -2,9 +2,10 @@ import { importRouter } from '../modules/documents/import-routes.js';
 import { Router } from 'express';
 import { healthRouter } from '../modules/health/health.routes.js';
 
-export function createApiRouter(authRouter, resumeRouter, analysisRouter) {
+export function createApiRouter(authRouter, resumeRouter, analysisRouter, favoritesRouter) {
   const apiRouter = Router();
 
+  apiRouter.use('/template-favorites', favoritesRouter);
   apiRouter.use(analysisRouter);
   apiRouter.use('/imports', importRouter);
   apiRouter.use('/health', healthRouter);

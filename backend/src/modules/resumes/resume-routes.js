@@ -1,3 +1,4 @@
+import { checkWorkspaceAccount } from '../auth/auth-session.js';
 import { Router } from 'express';
 import { HttpError } from '../../middleware/error-handler.js';
 import { handleAuthError, handleCsrfError } from '../auth/auth-errors.js';
@@ -18,15 +19,6 @@ function resumesUnavailable() {
 
 function versionConflict() {
   return new HttpError(409, 'RESUME_VERSION_CONFLICT', 'CV đã được cập nhật. Hãy mở lại bản mới nhất trước khi tiếp tục.');
-}
-
-function checkWorkspaceAccount(request, response, next) {
-  // Optional session guard for requests from a tab that may be signed into a different account.
-  const workspaceAccount = request.get('X-Workspace-Account');
-  if (workspaceAccount !== undefined && workspaceAccount !== request.account.id) {
-    throw new HttpError(409, 'ACCOUNT_CHANGED', 'Phiên đăng nhập đã đổi tài khoản. Vui lòng tải lại trang.');
-  }
-  next();
 }
 
 function handleResumeDatabaseError(error, request, response, next) {

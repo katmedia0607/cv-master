@@ -348,6 +348,13 @@
             </div>
           </div>
 
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
+            <details id="additional-info-editor">
+              <summary class="text-sm font-bold cursor-pointer">Thông tin bổ sung</summary>
+              <label for="inp-additional-info" class="block mt-3 text-xs">Nội dung hiển thị trên CV</label>
+              <textarea id="inp-additional-info" rows="4" maxlength="2000" oninput="updatePersonal('additionalInfo', this.value)" placeholder="Ví dụ: Hoạt động tình nguyện, dự án cá nhân hoặc thời gian có thể bắt đầu làm việc." class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300"></textarea>
+            </details>
+          </div>
         </div>
       </div>
 
@@ -402,6 +409,7 @@
         <!-- Category Filter Pills -->
         <div class="mt-6 flex flex-wrap items-center gap-2">
           <button onclick="filterTemplates('all', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Tất cả (50)</button>
+          <button id="favorites-filter" onclick="filterTemplates('favorites', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 transition">Mẫu yêu thích</button>
           <button onclick="filterTemplates('Công nghệ thông tin', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Công nghệ thông tin (10)</button>
           <button onclick="filterTemplates('Marketing & Sales', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Marketing & Kinh doanh (10)</button>
           <button onclick="filterTemplates('Executive / Quản lý', this)" class="tpl-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Executive / C-Level (8)</button>
@@ -682,6 +690,7 @@
   <script defer src="./js/data/templates.js"></script>
   <script defer src="./js/features/editor/cv-renderer.js"></script>
   <script defer src="./js/features/editor/editor.js"></script>
+  <script defer src="./js/features/templates/favorites.js"></script>
   <script defer src="./js/features/templates/gallery.js"></script>
   <script defer src="./js/features/home/home.js"></script>
   <script defer src="./js/ui/navigation.js"></script>

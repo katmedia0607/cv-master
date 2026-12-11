@@ -31,6 +31,7 @@ const resumeDocument = z.strictObject({
       gpa: cvText(256),
     }),
     certs: cvText(4000),
+    additionalInfo: cvText(2000).optional(),
     experiences: z.array(z.strictObject({
       company: cvText(512),
       role: cvText(512),

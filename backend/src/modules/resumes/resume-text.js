@@ -22,5 +22,6 @@ export function sourceLines(source) {
     .join(' · ');
   if (education) add('Học vấn: ' + education);
   add(cv.certs);
+  add(cv.additionalInfo);
   return lines;
 }

@@ -8,19 +8,25 @@
       const grid = document.getElementById('templates-50-grid');
       const filtered = filterCat === 'all'
         ? TEMPLATES_50
-        : TEMPLATES_50.filter(t => t.category === filterCat);
+        : TEMPLATES_50.filter(t => filterCat === 'favorites' ? favoriteAccount?.ids.has(t.id) : t.category === filterCat);
+      if (filterCat === 'favorites' && !filtered.length) {
+        grid.innerHTML = '<div class="favorite-empty" role="status">' + favoriteEmptyMessage() + '</div>';
+        return;
+      }
 
       grid.innerHTML = filtered.map(t => {
         const isCurrent = t.id === activeStyle.templateId;
         return `
-          <div role="button" tabindex="0" aria-label="Chọn mẫu ${t.name}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTemplateById(${t.id})}" onclick="selectTemplateById(${t.id})" class="template-card group cursor-pointer rounded-2xl bg-white border-2 ${isCurrent ? 'border-indigo-600 ring-4 ring-indigo-500/20' : 'border-slate-200 hover:border-indigo-400'} overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+          <div class="template-card group cursor-pointer rounded-2xl bg-white border-2 ${isCurrent ? 'border-indigo-600 ring-4 ring-indigo-500/20' : 'border-slate-200 hover:border-indigo-400'} overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div class="p-3 bg-slate-100 relative">
               <div class="aspect-[1/1.32] rounded-xl bg-white shadow-sm overflow-hidden border border-slate-200 flex flex-col">
                 ${renderMiniTemplateGraphic(t)}
               </div>
               <span class="absolute top-5 left-5 px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-900/85 text-white">#${t.code}</span>
-              <span class="absolute top-5 right-5 px-2 py-0.5 rounded text-[10px] font-bold text-white shadow" style="background:${t.accentColor}">${t.badge}</span>
+              <span class="template-preview-badge absolute bottom-5 right-5 px-2 py-0.5 rounded text-[10px] font-bold text-white shadow" style="background:${t.accentColor}">${t.badge}</span>
             </div>
+            <button type="button" class="template-select-overlay" onclick="selectTemplateById(${t.id})" aria-label="Chọn mẫu ${t.name}"></button>
+            ${favoriteButton(t)}
             <div class="p-3.5">
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${t.category}</div>
               <h4 class="text-xs font-extrabold text-slate-900 mt-0.5 group-hover:text-indigo-600 transition truncate">${t.name}</h4>
@@ -130,6 +136,7 @@
       }
       document.querySelectorAll('.tpl-filter-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn === btnEl)));
       renderTemplatesGallery(cat);
+      if (cat === 'favorites') void loadFavorites();
     }
 
     function selectTemplateById(id) {

@@ -119,6 +119,23 @@ test('resumes with PostgreSQL', {
     assert.equal(switched.body.error.code, 'ACCOUNT_CHANGED');
   });
 
+  await t.test('template favorites require an owner and CSRF and are idempotent per account', async () => {
+    const url = '/api/v1/template-favorites';
+    await request(app).get(url).expect(401);
+    await owner.client.put(url + '/1').expect(403);
+    const save = id => owner.client.put(url + '/' + id).set('X-CSRF-Token', owner.token);
+    await save(0).expect(400);
+    await save(51).expect(400);
+    await save(1).set('X-Workspace-Account', other.user.id).expect(409);
+    await save(1).expect(204);
+    await save(1).expect(204);
+    await other.client.delete(url + '/1').set('X-CSRF-Token', other.token).expect(204);
+    assert.deepEqual((await owner.client.get(url).expect(200)).body.templateIds, [1]);
+    assert.deepEqual((await other.client.get(url).expect(200)).body.templateIds, []);
+    await owner.client.delete(url + '/1').set('X-CSRF-Token', owner.token).expect(204);
+    assert.deepEqual((await owner.client.get(url).expect(200)).body.templateIds, []);
+  });
+
   await t.test('persists only the owner’s CV and returns metadata without including its contents', async () => {
     const data = draft();
     const { body: { resume } } = await create(owner, data).expect(201);

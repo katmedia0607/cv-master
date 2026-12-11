@@ -15,6 +15,8 @@
       document.getElementById('inp-edu-period').value = cvData.education.period;
       document.getElementById('inp-edu-gpa').value = cvData.education.gpa;
       document.getElementById('inp-certs').value = cvData.certs;
+      document.getElementById('inp-additional-info').value = cvData.additionalInfo ?? '';
+      document.getElementById('additional-info-editor').open = Boolean(cvData.additionalInfo);
 
       renderExperienceEditors();
       renderA4CV();

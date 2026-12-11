@@ -167,6 +167,7 @@ function formatBuilderText(cv) {
     cv.skills.length && 'Kỹ năng: ' + cv.skills.join(', '),
     Object.values(cv.education).filter(Boolean).join(' · '),
     cv.certs,
+    cv.additionalInfo,
   ]
     .filter(Boolean)
     .join('\n');

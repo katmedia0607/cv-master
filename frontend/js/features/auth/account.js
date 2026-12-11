@@ -94,6 +94,7 @@
     const changed = state.user?.id !== user?.id;
     if (changed) await transitionWorkspaceAccount(user);
     state.user = user;
+    setFavoriteAccount(user?.id ?? null);
     setSavedResumesAccount(user, state.config?.enabled ?? false);
     renderAccountIdentity();
   }

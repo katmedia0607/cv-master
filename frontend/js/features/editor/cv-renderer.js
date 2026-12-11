@@ -26,6 +26,11 @@
       document.getElementById('font-selector').value = fontClass;
 
       const certsList = cvData.certs.split(';').map(s => s.trim()).filter(Boolean);
+      const extra = cvData.additionalInfo?.trim();
+      const extraSection = extra ? `<section class="cv-additional-info">
+        <h2 style="color:${accent}">${currentLang === 'vi' ? 'Thông tin bổ sung' : 'Additional information'}</h2>
+        <p>${escapeHtml(extra)}</p>
+      </section>` : '';
       let html = '';
 
       // 1. ATS CLASSIC (Single Column)
@@ -70,6 +75,7 @@
                   </div>
                 `).join('')}
               </div>
+              ${extraSection}
             </div>
 
             <div class="mb-6">
@@ -174,6 +180,7 @@
                     </div>
                   `).join('')}
                 </div>
+                ${extraSection}
               </div>
             </div>
           </div>
@@ -225,6 +232,7 @@
                       </div>
                     `).join('')}
                   </div>
+                  ${extraSection}
                 </div>
               </div>
 
@@ -292,6 +300,7 @@
                   </div>
                 `).join('')}
               </div>
+              ${extraSection}
             </div>
 
             <div class="grid grid-cols-2 gap-6">
@@ -353,6 +362,7 @@
                 </div>
               `).join('')}
             </div>
+            ${extraSection}
 
             <div class="grid grid-cols-12 gap-6 pt-4 border-t border-slate-200">
               <div class="col-span-7">
@@ -413,6 +423,7 @@
                     </div>
                   `).join('')}
                 </div>
+                ${extraSection}
               </div>
 
               <div class="grid grid-cols-2 gap-6">

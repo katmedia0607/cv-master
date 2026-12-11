@@ -300,4 +300,46 @@ test('CV storage in Chromium with PostgreSQL', async t => {
     await page.locator('#app-toast').filter({hasText:'Nguồn đã thay đổi'}).waitFor();
     assert.equal(await page.locator('#inp-summary').inputValue(),'Nội dung mới');
   });
+  await t.test('favorites persist by account and additional information survives saving a CV', async () => {
+    const fresh = await browser.newContext();
+    await fresh.route('https://**/*', route => route.abort());
+    const userPage = await fresh.newPage();
+    userPage.setDefaultTimeout(7000);
+    try {
+      await userPage.goto(origin);
+      const homeHeart = userPage.locator('#home-featured-templates [data-favorite-id="1"]');
+      await homeHeart.click();
+      await userPage.locator('#account-form').waitFor();
+      await userPage.locator('#account-back').click();
+      await accountForm(userPage, 'register', 'favorites@example.test', 'Kiểm thử mẫu');
+      const extra = 'Dự án cá nhân\nHoạt động cộng đồng';
+      await userPage.locator('#additional-info-editor summary').click();
+      await userPage.locator('#inp-additional-info').fill(extra);
+      assert.equal(await userPage.locator('#a4-cv-sheet .cv-additional-info p').innerText(), extra);
+      await library(userPage);
+      const saved = await saveAs(userPage, 'CV có thông tin thêm');
+      assert.equal(saved.document.cvData.additionalInfo, extra);
+      await closeLibrary(userPage);
+      await userPage.locator('#tab-home').click();
+      await homeHeart.click();
+      await userPage.locator('#home-featured-templates [data-favorite-id="1"][aria-pressed="true"]').waitFor();
+      await userPage.reload();
+      await userPage.locator('#tab-templates').click();
+      await userPage.locator('#favorites-filter').click();
+      const favorite = userPage.locator('#templates-50-grid [data-favorite-id="1"][aria-pressed="true"]');
+      await favorite.waitFor();
+      assert.equal(await userPage.locator('#templates-50-grid .template-card').count(), 1);
+      await favorite.click();
+      await userPage.getByText('Bạn chưa lưu mẫu nào.', {exact:false}).waitFor();
+      await userPage.locator('#tab-builder').click();
+      userPage.once('dialog', dialog => dialog.accept());
+      await openSaved(userPage, 'CV có thông tin thêm');
+      assert.equal(await userPage.locator('#inp-additional-info').inputValue(), extra);
+      await userPage.locator('#inp-additional-info').fill('');
+      assert.equal(await userPage.locator('#a4-cv-sheet .cv-additional-info').count(), 0);
+    } finally {
+      await fresh.close();
+    }
+  });
+
 });

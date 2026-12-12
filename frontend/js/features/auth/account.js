@@ -198,19 +198,20 @@
   }
 
   function renderAccountPage(mode) {
-    if (state.mode === mode) return;
-    if (!state.mode) state.returnScroll = window.scrollY;
-
-    state.mode = mode;
     const copy = modes[mode];
-    const registering = mode === 'register';
-    const page = byId('account-page');
-    const title = byId('account-page-title');
-    title.textContent = copy.title;
     const notice = mode === 'login' && history.state?.loginNotice;
     const description = byId('account-page-description');
     description.textContent = notice || copy.description;
     description.classList.toggle('login-notice', Boolean(notice));
+
+    if (state.mode === mode) return;
+    if (!state.mode) state.returnScroll = window.scrollY;
+
+    state.mode = mode;
+    const registering = mode === 'register';
+    const page = byId('account-page');
+    const title = byId('account-page-title');
+    title.textContent = copy.title;
     byId('account-back-label').textContent = document.body.dataset.view === 'home'
       ? 'Quay về Trang chủ' : 'Quay lại trang trước';
     showFormMessage('');

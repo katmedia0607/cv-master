@@ -309,6 +309,12 @@ test('CV storage in Chromium with PostgreSQL', async t => {
       await userPage.goto(origin);
       const homeHeart = userPage.locator('#home-featured-templates [data-favorite-id="1"]');
       const notice = userPage.locator('#account-page-description');
+      const loginPrompt = 'Vui lòng đăng nhập để lưu mẫu yêu thích.';
+      const defaultDescription = 'Đăng nhập để tiếp tục với tài khoản CV Master.';
+      async function checkDefaultLogin() {
+        await userPage.getByText(defaultDescription, { exact: true }).waitFor();
+        assert.equal(await notice.evaluate(el => el.classList.contains('login-notice')), false);
+      }
       for (const [heart, theme, color] of [
         [homeHeart, 'light', 'rgb(185, 28, 28)'],
         [userPage.locator('#templates-50-grid .template-heart').first(), 'dark', 'rgb(255, 144, 144)'],
@@ -319,16 +325,38 @@ test('CV storage in Chromium with PostgreSQL', async t => {
         await heart.click();
         await userPage.locator('#account-form').waitFor();
         assert.equal(new URL(userPage.url()).hash, '#login');
-        assert.equal(await notice.innerText(), 'Vui lòng đăng nhập để lưu mẫu ưu thích');
+        assert.equal(await notice.innerText(), loginPrompt);
         assert.equal(await notice.evaluate(el => getComputedStyle(el).color), color);
+        const emailInput = userPage.locator('#account-email');
+        await emailInput.fill('draft@example.test');
+        await userPage.locator(theme === 'light' ? '#header-account' : '#sidebar-account').click();
+        await userPage.locator('#account-menu [data-account-open="login"]').click();
+        await checkDefaultLogin();
+        assert.equal(await emailInput.inputValue(), 'draft@example.test');
+
+        if (theme === 'dark') {
+          // Seed a second entry with the same URL, then traverse both entries in Chrome.
+          await userPage.evaluate(text => history.pushState({ ...history.state, loginNotice: text }, '', '#login'), loginPrompt);
+          await userPage.goBack();
+          await checkDefaultLogin();
+          await userPage.goForward();
+          await userPage.getByText(loginPrompt, { exact: true }).waitFor();
+          assert.equal(await notice.evaluate(el => getComputedStyle(el).color), color);
+          await userPage.goBack();
+          await checkDefaultLogin();
+        }
         await userPage.locator('#account-back').click();
         await userPage.locator('#account-page').waitFor({ state: 'hidden' });
       }
+      await userPage.locator('#favorites-filter').click();
+      await userPage.locator('#templates-50-grid').getByRole('button', { name: 'Đăng nhập' }).click();
+      await checkDefaultLogin();
+      await userPage.locator('#account-back').click();
+      await userPage.locator('#account-page').waitFor({ state: 'hidden' });
       await userPage.locator('#tab-home').click();
       await userPage.locator('#view-home [data-account-open="login"]').first().click();
       await userPage.locator('#account-form').waitFor();
-      assert.equal(await notice.innerText(), 'Đăng nhập để tiếp tục với tài khoản CV Master.');
-      assert.equal(await notice.evaluate(el => el.classList.contains('login-notice')), false);
+      await checkDefaultLogin();
       await userPage.locator('#account-back').click();
       await userPage.locator('#account-page').waitFor({ state: 'hidden' });
       await accountForm(userPage, 'register', 'favorites@example.test', 'Kiểm thử mẫu');

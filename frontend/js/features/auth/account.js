@@ -71,7 +71,7 @@
     const user = state.user;
     const initials = user?.name.trim().split(/\s+/)
       .slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('vi');
-    for (const id of ['header-avatar', 'sidebar-avatar']) {
+    for (const id of ['header-avatar', 'sidebar-avatar', 'account-menu-avatar']) {
       const avatar = byId(id);
       if (initials) {
         avatar.textContent = initials;
@@ -84,15 +84,25 @@
     byId('sidebar-user-name').textContent = user?.name || 'Tài khoản';
     byId('sidebar-account-label').textContent = user ? 'Workspace cá nhân' : 'Chưa đăng nhập';
     byId('account-menu-name').textContent = user?.name || 'Tài khoản CV Master';
-    byId('account-menu-email').textContent = user?.email || 'Chưa đăng nhập';
+    const email = byId('account-menu-email');
+    if (user) {
+      const at = user.email.lastIndexOf('@');
+      email.replaceChildren(user.email.slice(0, at), document.createElement('wbr'), user.email.slice(at));
+    } else {
+      email.textContent = 'Đăng nhập để lưu CV và mẫu yêu thích.';
+    }
     document.querySelectorAll('[data-account-guest]').forEach(node => { node.hidden = Boolean(user); });
     document.querySelector('[data-import-guest-draft]').hidden = !user || !hasGuestWorkspaceDraft();
-    byId('account-logout').hidden = !user;
+    byId('account-menu-sections').hidden = !user;
+    byId('account-menu-footer').hidden = !user;
   }
 
   async function adoptAccount(user) {
     const changed = state.user?.id !== user?.id;
-    if (changed) await transitionWorkspaceAccount(user);
+    if (changed) {
+      closeAccountMenu(true);
+      await transitionWorkspaceAccount(user);
+    }
     state.user = user;
     setFavoriteAccount(user?.id ?? null);
     setSavedResumesAccount(user, state.config?.enabled ?? false);
@@ -118,29 +128,34 @@
     alert.hidden = !message;
   }
 
+  const menu = byId('account-menu');
+  const mobileMenu = window.matchMedia('(max-width: 759px)');
+
   function menuItems() {
-    return Array.from(byId('account-menu').querySelectorAll('[role="menuitem"]:not([hidden]):not(:disabled)'));
+    return Array.from(menu.querySelectorAll('summary, button:enabled'))
+      .filter(item => item.getClientRects().length);
   }
 
   function closeAccountMenu(restoreFocus = false) {
-    if (!state.trigger) return;
     const trigger = state.trigger;
+    if (!trigger) return;
     state.trigger = null;
     trigger.setAttribute('aria-expanded', 'false');
-    byId('account-menu').hidden = true;
+    menu.close();
     if (restoreFocus) trigger.focus({ preventScroll: true });
   }
 
   function positionAccountMenu() {
-    if (!state.trigger) return;
+    if (!state.trigger || mobileMenu.matches) return;
     if (!state.trigger.getClientRects().length) {
       closeAccountMenu();
       return;
     }
-    const menu = byId('account-menu');
     const bounds = state.trigger.getBoundingClientRect();
     const fromSidebar = state.trigger.id === 'sidebar-account';
     const left = fromSidebar ? bounds.left : bounds.right - menu.offsetWidth;
+    const available = fromSidebar ? bounds.top : innerHeight - bounds.bottom;
+    menu.style.maxHeight = Math.max(180, available - 20) + 'px';
     const top = fromSidebar ? bounds.top - menu.offsetHeight - 8 : bounds.bottom + 8;
     menu.style.left = Math.max(12, Math.min(left, innerWidth - menu.offsetWidth - 12)) + 'px';
     menu.style.top = Math.max(12, Math.min(top, innerHeight - menu.offsetHeight - 12)) + 'px';
@@ -151,15 +166,24 @@
     renderAccountIdentity();
     state.trigger = trigger;
     trigger.setAttribute('aria-expanded', 'true');
-    byId('account-menu').hidden = false;
-    positionAccountMenu();
+    for (const section of menu.querySelectorAll('details')) {
+      section.open = section.hasAttribute('data-default-open');
+    }
+    if (mobileMenu.matches) {
+      menu.removeAttribute('style');
+      menu.showModal();
+    } else {
+      menu.show();
+      positionAccountMenu();
+    }
+    menu.querySelector('.account-menu-scroll').scrollTop = 0;
     const items = menuItems();
     (focusLast ? items.at(-1) : items[0])?.focus({ preventScroll: true });
   }
 
   function handleMenuKeys(event) {
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      if (event.key === 'Escape') event.preventDefault();
+    if (event.key === 'Escape') {
+      event.preventDefault();
       closeAccountMenu(true);
       return;
     }
@@ -382,14 +406,47 @@
       });
     }
 
-    byId('account-menu').addEventListener('keydown', handleMenuKeys);
+    menu.addEventListener('keydown', handleMenuKeys);
+    menu.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeAccountMenu(true);
+    });
+    menu.addEventListener('click', event => {
+      if (event.target === menu && mobileMenu.matches && event.clientY < menu.getBoundingClientRect().top)
+        closeAccountMenu(true);
+    });
+    mobileMenu.addEventListener('change', () => closeAccountMenu(true));
+    new ResizeObserver(positionAccountMenu).observe(menu);
+    byId('account-menu-close').addEventListener('click', () => closeAccountMenu(true));
+    byId('account-resumes').addEventListener('click', () => {
+      closeAccountMenu(true);
+      switchTab('builder');
+      openSavedResumes();
+    });
+    byId('account-favorites').addEventListener('click', () => {
+      closeAccountMenu();
+      switchTab('templates');
+      const filter = byId('favorites-filter');
+      filterTemplates('favorites', filter);
+      filter.focus();
+    });
+    byId('account-history').addEventListener('click', () => {
+      closeAccountMenu(true);
+      leaveAccountPage(false);
+      void openAnalysisHistory();
+    });
+    byId('account-theme').addEventListener('click', toggleTheme);
+    byId('account-help').addEventListener('click', () => {
+      closeAccountMenu(true);
+      showHelp();
+    });
     document.addEventListener('pointerdown', event => {
-      if (state.trigger && !byId('account-menu').contains(event.target) && !event.target.closest('.account-trigger')) {
+      if (state.trigger && !menu.contains(event.target) && !event.target.closest('.account-trigger')) {
         closeAccountMenu();
       }
     });
     document.addEventListener('focusin', event => {
-      if (state.trigger && !byId('account-menu').contains(event.target) && !state.trigger.contains(event.target)) {
+      if (state.trigger && !menu.contains(event.target) && !state.trigger.contains(event.target)) {
         closeAccountMenu();
       }
     });

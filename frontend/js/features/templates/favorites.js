@@ -1,5 +1,35 @@
 let favoriteAccount = null;
 
+// A signal only invalidates the cache. Each tab reads its own authenticated list.
+const favoriteSignal = 'cv-master-favorites-change-v1';
+const favoriteChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(favoriteSignal) : null;
+if (favoriteChannel) {
+  favoriteChannel.onmessage = event => {
+    if (event.data === favoriteAccount?.owner) void loadFavorites();
+  };
+} else {
+  window.addEventListener('storage', event => {
+    if (event.key === favoriteSignal) void loadFavorites();
+  });
+  window.addEventListener('focus', () => void loadFavorites());
+}
+window.addEventListener('online', () => void loadFavorites());
+window.addEventListener('pageshow', event => {
+  if (event.persisted) void loadFavorites();
+});
+
+function notifyFavoriteChange(owner) {
+  if (favoriteChannel) {
+    favoriteChannel.postMessage(owner);
+    return;
+  }
+  try {
+    localStorage.setItem(favoriteSignal, crypto.randomUUID());
+  } catch {
+    // When storage is unavailable, the focus listener refreshes the list.
+  }
+}
+
 function favoriteButton(template) {
   const saved = favoriteAccount?.ids.has(template.id) ?? false;
   const busy = favoriteAccount?.loading || favoriteAccount?.pending.has(template.id);
@@ -29,29 +59,42 @@ function favoriteEmptyMessage() {
 
 function setFavoriteAccount(owner) {
   if ((favoriteAccount?.owner ?? null) === owner) return;
-  favoriteAccount = owner ? { owner, ids: new Set(), pending: new Set(), ready: false, loading: false } : null;
+  favoriteAccount = owner ? {
+    owner, ids: new Set(), pending: new Set(), ready: false, loading: false, refreshQueued: false,
+  } : null;
   refreshFavoriteDisplay();
   if (owner) void loadFavorites();
 }
 
 async function loadFavorites() {
   const account = favoriteAccount;
-  if (!account || account.loading || account.pending.size) return;
+  if (!account) return;
+  if (account.loading || account.pending.size) {
+    account.refreshQueued = true;
+    return;
+  }
+  account.refreshQueued = false;
   account.loading = true;
   refreshFavoriteDisplay();
   try {
     const response = await fetch('/api/v1/template-favorites', {
       cache: 'no-store', headers: { 'X-Workspace-Account': account.owner },
     });
+    if (response.status === 401 || response.status === 409) void refreshWorkspaceAccountSession();
     if (!response.ok) throw new Error();
-    account.ids = new Set((await response.json()).templateIds);
+    const { templateIds } = await response.json();
+    if (account.refreshQueued) return;
+    account.ids = new Set(templateIds);
     account.ready = true;
   } catch {
     account.ids.clear();
     account.ready = false;
   } finally {
     account.loading = false;
-    if (favoriteAccount === account) refreshFavoriteDisplay();
+    if (favoriteAccount === account) {
+      if (account.refreshQueued) void loadFavorites();
+      else refreshFavoriteDisplay();
+    }
   }
 }
 
@@ -79,12 +122,14 @@ async function toggleFavorite(button) {
     if (!response.ok) throw new Error((await response.json()).error?.message || 'Không lưu được thay đổi.');
     if (removing) account.ids.delete(id);
     else account.ids.add(id);
+    notifyFavoriteChange(account.owner);
   } catch (error) {
     if (favoriteAccount === account) showToast(error.message || 'Vui lòng thử lại.');
   } finally {
     account.pending.delete(id);
     if (favoriteAccount === account) {
-      refreshFavoriteDisplay();
+      if (account.refreshQueued && !account.pending.size) void loadFavorites();
+      else refreshFavoriteDisplay();
       if (currentTemplateFilter === 'favorites' && document.activeElement === document.body)
         (document.querySelector('#templates-50-grid .template-heart') || document.getElementById('favorites-filter')).focus();
     }

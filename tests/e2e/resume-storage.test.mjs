@@ -126,6 +126,114 @@ test('CV storage in Chromium with PostgreSQL', async t => {
     assert.equal((await stored()).version, 2);
   });
 
+  await t.test('account menu opens personal shortcuts and keeps the mobile controls accessible', async () => {
+    const menu = page.locator('#account-menu');
+    const header = page.locator('#header-account');
+    const sidebar = page.locator('#sidebar-account');
+    const utilities = menu.getByText('Tiện ích', { exact: true });
+    await page.locator('#tab-home').click();
+    await sidebar.click();
+    assert.equal(await menu.locator('#account-menu-email').innerText(), email);
+    assert.equal(await menu.locator('#account-theme').isVisible(), false);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'account-resumes');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Mở CV ' + label, exact: true }).waitFor();
+    assert.equal(await menu.isVisible(), false);
+    assert.equal(await page.locator('body').getAttribute('data-view'), 'builder');
+    await closeLibrary(page);
+    await header.click();
+    await menu.locator('#account-history').click();
+    await page.locator('#analysis-history[open]').waitFor();
+    assert.equal(await menu.isVisible(), false);
+    await page.keyboard.press('Escape');
+    await page.locator('#analysis-history').waitFor({ state: 'hidden' });
+    await header.click();
+    await menu.locator('#account-favorites').click();
+    assert.equal(await page.locator('#favorites-filter').getAttribute('aria-pressed'), 'true');
+    await page.locator('#templates-50-grid .favorite-empty').waitFor();
+    await sidebar.click();
+    await utilities.click();
+    const theme = menu.locator('#account-theme');
+    const initial = await theme.getAttribute('aria-checked');
+    await theme.click();
+    assert.notEqual(await theme.getAttribute('aria-checked'), initial);
+    assert.equal(await page.locator('#theme-toggle').getAttribute('aria-pressed'), await theme.getAttribute('aria-checked'));
+    await theme.click();
+    await menu.locator('#account-help').click();
+    await page.locator('#workspace-help[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#workspace-help').waitFor({ state: 'hidden' });
+    await sidebar.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'sidebar-account');
+
+    const viewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ width: 360, height: 450 });
+      await header.click();
+      await utilities.click();
+      await menu.locator('#account-logout').waitFor();
+      assert.equal(await menu.evaluate(el => el.matches(':modal')), true);
+      assert.equal(await menu.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+      await menu.locator('#account-menu-close').click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'header-account');
+    } finally {
+      await page.setViewportSize(viewport);
+      await page.locator('#tab-builder').click();
+    }
+  });
+
+  for (const transport of ['BroadcastChannel', 'storage']) {
+    await t.test('favorites sync both ways across tabs via ' + transport, async () => {
+      const home = await context.newPage();
+      const gallery = await context.newPage();
+      const homeHeart = '#home-featured-templates [data-favorite-id="1"]';
+      const savedHeart = gallery.locator('#templates-50-grid [data-favorite-id="1"][aria-pressed="true"]:enabled');
+      const empty = gallery.getByText('Bạn chưa lưu mẫu nào.', { exact: false });
+      const release = Promise.withResolvers();
+      try {
+        if (transport === 'storage') {
+          for (const view of [home, gallery]) {
+            await view.addInitScript(() => { delete window.BroadcastChannel; });
+          }
+        }
+        await home.goto(origin);
+        await home.locator('#sidebar-user-name').filter({ hasText: 'CV Owner' }).waitFor();
+        const unsaved = home.locator(homeHeart + '[aria-pressed="false"]:enabled');
+        const saved = home.locator(homeHeart + '[aria-pressed="true"]:enabled');
+        await unsaved.waitFor();
+
+        // Return a stale, empty snapshot after the other tab has saved a template.
+        const firstRead = gallery.waitForRequest('**/api/v1/template-favorites');
+        await gallery.route('**/api/v1/template-favorites', async route => {
+          await release.promise;
+          await route.fulfill({ json: { templateIds: [] } });
+        }, { times: 1 });
+        await gallery.goto(origin);
+        await firstRead;
+        await gallery.locator('#tab-templates').click();
+        await gallery.locator('#favorites-filter').click();
+        await gallery.getByText('Đang tải mẫu yêu thích…').waitFor();
+        await unsaved.click();
+        await saved.waitFor();
+        release.resolve();
+        await savedHeart.waitFor();
+        await savedHeart.click();
+        await empty.waitFor();
+        await unsaved.waitFor();
+        await unsaved.click();
+        await savedHeart.waitFor();
+        await saved.click();
+        await empty.waitFor();
+        await unsaved.waitFor();
+      } finally {
+        release.resolve();
+        await Promise.all([home.close(), gallery.close()]);
+      }
+    });
+  }
+
   await t.test('coalesces edits and serializes a new edit during an outstanding write', async () => {
     await optIn(page);
     const versions = [];

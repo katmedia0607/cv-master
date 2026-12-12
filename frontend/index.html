@@ -43,7 +43,7 @@
     </nav>
     <div class="sidebar-bottom">
       <button class="sidebar-help" aria-label="Hướng dẫn sử dụng" onclick="showHelp()"><i class="fa-solid fa-circle-question"></i><span>Hướng dẫn sử dụng</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-      <button class="sidebar-user account-trigger" id="sidebar-account" type="button" aria-label="Tài khoản ở thanh bên" aria-haspopup="menu" aria-controls="account-menu" aria-expanded="false">
+      <button class="sidebar-user account-trigger" id="sidebar-account" type="button" aria-label="Tài khoản ở thanh bên" aria-haspopup="dialog" aria-controls="account-menu" aria-expanded="false">
         <span class="user-avatar" id="sidebar-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
         <div><strong id="sidebar-user-name">Tài khoản</strong><small id="sidebar-account-label">Chưa đăng nhập</small></div>
         <i class="fa-solid fa-ellipsis account-sidebar-icon" aria-hidden="true"></i>
@@ -53,18 +53,47 @@
   <header id="no-print-header" class="app-topbar">
     <div class="breadcrumbs"><span>Workspace</span><i class="fa-solid fa-chevron-right"></i><strong id="page-breadcrumb">Trang chủ</strong></div>
     <div class="topbar-end"><span class="local-label"><i class="fa-solid fa-lock"></i> Lưu trên thiết bị</span><span class="topbar-divider"></span><button id="theme-toggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối" aria-pressed="false"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14a8.4 8.4 0 0 1-10.4-10.4A8.5 8.5 0 1 0 20.3 14Z"/></svg></button><span id="theme-status" class="sr-only" role="status" aria-live="polite"></span>
-      <button class="account-avatar-button account-trigger" id="header-account" type="button" aria-label="Tài khoản ở thanh trên" aria-haspopup="menu" aria-controls="account-menu" aria-expanded="false">
+      <button class="account-avatar-button account-trigger" id="header-account" type="button" aria-label="Tài khoản ở thanh trên" aria-haspopup="dialog" aria-controls="account-menu" aria-expanded="false">
         <span class="user-avatar small" id="header-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
       </button>
     </div>
   </header>
-  <div id="account-menu" class="account-menu" role="menu" aria-label="Tài khoản" hidden>
-    <div class="account-menu-heading" role="presentation"><strong id="account-menu-name">Tài khoản CV Master</strong><small id="account-menu-email">Chưa đăng nhập</small></div>
-    <button type="button" role="menuitem" tabindex="-1" data-account-open="login" data-account-guest><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Đăng nhập</button>
-    <button type="button" role="menuitem" tabindex="-1" data-account-open="register" data-account-guest><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Đăng ký</button>
-    <button type="button" role="menuitem" tabindex="-1" data-import-guest-draft hidden><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Dùng bản nháp khách</button>
-    <button type="button" role="menuitem" tabindex="-1" id="account-logout" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Đăng xuất</button>
-  </div>
+  <dialog id="account-menu" class="account-menu" aria-label="Tài khoản">
+    <header class="account-menu-bar">
+      <strong>Tài khoản</strong>
+      <button type="button" id="account-menu-close" aria-label="Đóng menu tài khoản">×</button>
+    </header>
+    <div class="account-menu-scroll">
+      <div class="account-menu-heading">
+        <span id="account-menu-avatar" aria-hidden="true"></span>
+        <div>
+          <strong id="account-menu-name"></strong>
+          <small id="account-menu-email"></small>
+        </div>
+      </div>
+      <div class="account-guest-actions" data-account-guest>
+        <button type="button" data-account-open="login">Đăng nhập</button>
+        <button type="button" data-account-open="register">Đăng ký</button>
+      </div>
+      <div id="account-menu-sections" hidden>
+        <details open data-default-open>
+          <summary><i class="fa-regular fa-folder-open"></i>Hồ sơ của tôi</summary>
+          <button type="button" id="account-resumes" aria-haspopup="dialog"><i class="fa-regular fa-file-lines"></i>CV đã lưu</button>
+          <button type="button" id="account-favorites"><i class="fa-regular fa-heart"></i>Mẫu yêu thích</button>
+          <button type="button" id="account-history" aria-haspopup="dialog"><i class="fa-solid fa-clock-rotate-left"></i>Lịch sử phân tích</button>
+        </details>
+        <details>
+          <summary><i class="fa-solid fa-sliders"></i>Tiện ích</summary>
+          <button type="button" id="account-theme" role="switch" aria-checked="false"><i class="fa-regular fa-moon"></i>Giao diện tối<span aria-hidden="true"></span></button>
+          <button type="button" id="account-help" aria-haspopup="dialog"><i class="fa-regular fa-circle-question"></i>Hướng dẫn sử dụng</button>
+          <button type="button" data-import-guest-draft hidden><i class="fa-regular fa-clipboard"></i>Dùng bản nháp khách</button>
+        </details>
+      </div>
+    </div>
+    <footer id="account-menu-footer" hidden>
+      <button type="button" id="account-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i>Đăng xuất</button>
+    </footer>
+  </dialog>
   <div id="account-status" class="account-status" role="status" aria-live="polite" hidden></div>
 
   <!-- ================= MAIN APPLICATION CONTENT ================= -->

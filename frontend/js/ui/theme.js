@@ -6,6 +6,7 @@
       button.setAttribute('aria-pressed', String(isDark));
       button.setAttribute('aria-label', label);
       button.title = label;
+      document.getElementById('account-theme').setAttribute('aria-checked', String(isDark));
       document.querySelector('meta[name="theme-color"]').content = isDark ? '#14141b' : '#f8f9fb';
       if (persist) {
         try { localStorage.setItem(CV_THEME_KEY, isDark ? 'dark' : 'light'); } catch { /* Keep the chosen theme for this session. */ }

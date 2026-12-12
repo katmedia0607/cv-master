@@ -403,13 +403,14 @@
     const dialog = $('saved-resumes-dialog');
     const opener = $('open-saved-resumes');
     renderAccess();
-    opener.addEventListener('click', () => {
+    window.openSavedResumes = () => {
       if (dialog.open) return;
       if (!pending) $('saved-resume-label').value = current?.label ?? defaultLabel();
       dialogRevision += 1;
       dialog.showModal();
       if (accountId) void loadResumes();
-    });
+    };
+    opener.addEventListener('click', openSavedResumes);
     $('saved-resumes-login').addEventListener('click', () => {
       dialog.close();
       openWorkspaceLogin(opener);

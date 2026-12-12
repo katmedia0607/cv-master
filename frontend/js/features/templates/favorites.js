@@ -57,7 +57,7 @@ async function loadFavorites() {
 
 async function toggleFavorite(button) {
   const account = favoriteAccount;
-  if (!account) return openWorkspaceLogin(button);
+  if (!account) return openWorkspaceLogin(button, 'Vui lòng đăng nhập để lưu mẫu ưu thích');
   if (!account.ready) {
     await loadFavorites();
     if (favoriteAccount !== account) return;

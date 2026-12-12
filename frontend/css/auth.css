@@ -242,6 +242,8 @@ body.account-page-open .app-main > :not(#account-page){
 .account-panel-header { margin-bottom: 20px; }
 .account-panel-header h1 { font-size: clamp(1.9rem, 4vw, 2.45rem); font-weight: 690; line-height: 1.2; letter-spacing: -.045em; }
 .account-panel-header p { margin-top: 8px; color: var(--account-muted); font-size: 1rem; line-height: 1.5; }
+.account-panel-header .login-notice { color: #b91c1c; }
+html[data-theme="dark"] .account-panel-header .login-notice { color: #ff9090; }
 .account-panel-header h1:focus { outline: none; }
 
 #account-form { display: grid; gap: 13px; }

@@ -207,7 +207,10 @@
     const page = byId('account-page');
     const title = byId('account-page-title');
     title.textContent = copy.title;
-    byId('account-page-description').textContent = copy.description;
+    const notice = mode === 'login' && history.state?.loginNotice;
+    const description = byId('account-page-description');
+    description.textContent = notice || copy.description;
+    description.classList.toggle('login-notice', Boolean(notice));
     byId('account-back-label').textContent = document.body.dataset.view === 'home'
       ? 'Quay về Trang chủ' : 'Quay lại trang trước';
     showFormMessage('');
@@ -285,12 +288,12 @@
     renderAccountPage(mode);
   }
 
-  function showAccountPage(mode, source) {
+  function showAccountPage(mode, source, loginNotice) {
     const trigger = state.trigger;
     closeAccountMenu();
     if (!state.mode) state.returnFocus = trigger || source;
     const method = state.mode ? 'replaceState' : 'pushState';
-    history[method]({ cvMasterAccountEntry: !state.mode || history.state?.cvMasterAccountEntry }, '', '#' + mode);
+    history[method]({ cvMasterAccountEntry: !state.mode || history.state?.cvMasterAccountEntry, loginNotice }, '', '#' + mode);
     handleAccountLocation();
   }
 
@@ -362,7 +365,7 @@
     leaveAccountPage(false);
   };
 
-  window.openWorkspaceLogin = source => showAccountPage('login', source);
+  window.openWorkspaceLogin = (source, notice) => showAccountPage('login', source, notice);
   window.refreshWorkspaceAccountSession = refreshAccountSession;
 
   window.initializeAccount = async () => {

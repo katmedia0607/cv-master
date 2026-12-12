@@ -308,9 +308,29 @@ test('CV storage in Chromium with PostgreSQL', async t => {
     try {
       await userPage.goto(origin);
       const homeHeart = userPage.locator('#home-featured-templates [data-favorite-id="1"]');
-      await homeHeart.click();
+      const notice = userPage.locator('#account-page-description');
+      for (const [heart, theme, color] of [
+        [homeHeart, 'light', 'rgb(185, 28, 28)'],
+        [userPage.locator('#templates-50-grid .template-heart').first(), 'dark', 'rgb(255, 144, 144)'],
+      ]) {
+        if (theme === 'dark') await userPage.locator('#tab-templates').click();
+        if (await userPage.locator('html').getAttribute('data-theme') !== theme)
+          await userPage.locator('#theme-toggle').click();
+        await heart.click();
+        await userPage.locator('#account-form').waitFor();
+        assert.equal(new URL(userPage.url()).hash, '#login');
+        assert.equal(await notice.innerText(), 'Vui lòng đăng nhập để lưu mẫu ưu thích');
+        assert.equal(await notice.evaluate(el => getComputedStyle(el).color), color);
+        await userPage.locator('#account-back').click();
+        await userPage.locator('#account-page').waitFor({ state: 'hidden' });
+      }
+      await userPage.locator('#tab-home').click();
+      await userPage.locator('#view-home [data-account-open="login"]').first().click();
       await userPage.locator('#account-form').waitFor();
+      assert.equal(await notice.innerText(), 'Đăng nhập để tiếp tục với tài khoản CV Master.');
+      assert.equal(await notice.evaluate(el => el.classList.contains('login-notice')), false);
       await userPage.locator('#account-back').click();
+      await userPage.locator('#account-page').waitFor({ state: 'hidden' });
       await accountForm(userPage, 'register', 'favorites@example.test', 'Kiểm thử mẫu');
       const extra = 'Dự án cá nhân\nHoạt động cộng đồng';
       await userPage.locator('#additional-info-editor summary').click();

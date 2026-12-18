@@ -1,4 +1,4 @@
-const summaryApi = (() => {
+const aiApi = (() => {
   async function send(path, owner, signal, body) {
     const options = { headers: { 'X-Workspace-Account': owner }, cache: 'no-store', signal };
     if (body) {

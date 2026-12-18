@@ -118,6 +118,24 @@ test('summary rewrite in Chrome and PostgreSQL', { timeout: 65000 }, async t => 
       assert.equal((await pool.query("SELECT id FROM ai_usage_logs WHERE status='cancelled'")).rowCount, 2);
     });
 
+    await t.test('shared review supports single-step undo for the summary without spending quota', async () => {
+      answer = () => geminiResponse(proposal);
+      await input.fill(source);
+      await trigger.click();
+      await modal.waitFor();
+      const count = async () => (await pool.query('SELECT id FROM ai_usage_logs')).rowCount;
+      const before = await count();
+      assert.ok(await $('#ai-apply').isEnabled());
+      await $('#ai-apply').click();
+      await $('#ai-undo').waitFor();
+      assert.equal(await input.inputValue(), proposal);
+      await $('#ai-undo').click();
+      await $('#ai-undo').waitFor({ state: 'detached' });
+      assert.equal(await input.inputValue(), source);
+      assert.ok((await $('#a4-cv-sheet').textContent()).includes(source));
+      assert.equal(await count(), before);
+    });
+
     await t.test('apply updates preview and the saved document only on acceptance', async () => {
       answer = () => geminiResponse(proposal);
       await input.fill(source);

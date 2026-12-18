@@ -258,6 +258,7 @@
     switchAction.textContent = modes[copy.switchMode].title;
 
     page.hidden = false;
+    if (document.body.dataset.view === 'builder') document.dispatchEvent(new Event('builder-left'));
     document.body.classList.add('account-page-open');
     byId('page-breadcrumb').textContent = copy.title;
     updateAccountControls();

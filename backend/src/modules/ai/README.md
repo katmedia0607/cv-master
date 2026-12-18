@@ -1,4 +1,4 @@
-# CV Master · AI viết lại phần giới thiệu
+# CV Master · AI viết lại giới thiệu và chuẩn hóa kinh nghiệm STAR
 
 ## Chạy trên máy
 
@@ -19,7 +19,15 @@
 - Đầu vào gồm `target` bằng `summary`, `content` từ 20 đến 2.000 ký tự sau khi bỏ khoảng trắng ở hai đầu, `jobTitle` tối đa 256 ký tự và `baseRevision` là số nguyên không âm. Lưu CV vẫn dùng giới hạn riêng của trình soạn thảo.
 - Đầu ra gồm `target`, `baseRevision`, `suggestion`, `remainingUsage`, `limit` và `resetAt`. Trình duyệt kiểm tra tài khoản, tài liệu, nội dung gốc và phiên bản lưu trước khi áp dụng. Việc đổi CV hoặc tài khoản sẽ hủy đề xuất cũ.
 
-Chỉ nội dung giới thiệu và vị trí ứng tuyển được gửi cho Gemini cùng hướng dẫn biên tập. Nội dung hai trường này có thể chứa thông tin cá nhân. Dùng dữ liệu giả lập khi demo. Backend kiểm tra định dạng và đối chiếu các số viết bằng chữ số, gồm cả tỷ lệ phần trăm. Người dùng vẫn cần kiểm tra tên, kỹ năng, thành tích, số viết bằng chữ và ý nghĩa của các số.
+Với phần giới thiệu, Gemini nhận nội dung giới thiệu và vị trí ứng tuyển cùng hướng dẫn biên tập. Bất kỳ trường văn bản nào gửi đi cũng có thể chứa thông tin cá nhân. Dùng dữ liệu giả lập khi demo.
+
+## Chuẩn hóa một kinh nghiệm theo STAR
+
+Trong **Trình tạo CV → Kinh nghiệm làm việc → Chuẩn hóa STAR**, chọn các dòng muốn gửi. Cùng API `POST /api/v1/ai/rewrite` nhận `target` bằng `experience`, mã tạm `targetId`, `baseRevision`, chức danh `role` và mảng `bullets` gồm các cặp `id`, `text`. Giới hạn 1–5 dòng, mỗi dòng tối đa 2.000 ký tự và tổng tối đa 4.000. Gemini chỉ nhận chức danh và các dòng được chọn cùng mã dòng. Ứng dụng không gửi riêng trường công ty, thời gian, ảnh hoặc liên hệ.
+
+Server trả về `targetId` và danh sách `suggestions` theo thứ tự đầu vào. Mỗi mục có mã dòng và câu đề xuất kèm căn cứ trích từ bản gốc, thành phần STAR còn thiếu và câu hỏi, hoặc có lý do bị khóa. Thiếu, trùng hoặc lạ mã dòng khiến cả phản hồi bị loại. Backend đối chiếu các chữ số, thứ tự, một số đơn vị, từ chỉ tăng giảm và vai trò. Người dùng vẫn cần xác minh ý nghĩa, tên, số viết bằng chữ và các nhận định của mô hình.
+
+Người dùng chọn các dòng muốn áp dụng. Nếu cần thêm dữ kiện, nút **Đóng và bổ sung vào dòng gốc** đưa con trỏ về đúng vị trí mà không sửa CV. Cửa sổ dùng chung kiểm tra tài khoản, tài liệu và phiên bản trước khi cập nhật. Hoàn tác một lần chỉ còn hiệu lực khi nội dung chưa đổi trong cùng phiên và cùng CV. Nếu đang tự lưu, hoàn tác sẽ được đồng bộ như một lần chỉnh sửa.
 
 ## Hạn mức và xử lý lỗi
 
@@ -27,7 +35,7 @@ Chỉ nội dung giới thiệu và vị trí ứng tuyển được gửi cho G
 
 PostgreSQL khóa theo tài khoản trong lúc kiểm tra và giữ chỗ. Sau đó backend nhả kết nối trước khi gọi Gemini. Tối đa một yêu cầu đang xử lý mỗi tài khoản. Thời gian chờ Gemini là 20 giây. Yêu cầu tiếp theo có thể thu hồi chỗ bị kẹt sau 60 giây nếu tiến trình cũ đã dừng.
 
-- Lỗi đầu vào, lỗi dịch vụ, số liệu thay đổi hoặc yêu cầu hủy trước khi có kết quả hợp lệ không trừ hạn mức ngày. Một đề xuất tạo thành công vẫn tính một lượt khi người dùng chọn **Bỏ qua**. Nhà cung cấp có thể tính phí độc lập theo mức sử dụng.
+- `rewrite_summary` và `rewrite_experience` dùng chung hạn mức. Một yêu cầu có ít nhất một đề xuất hợp lệ tính một lượt, kể cả khi chọn **Bỏ qua**. Lỗi, toàn bộ đề xuất bị chặn hoặc hủy trước khi có kết quả hợp lệ không trừ lượt ngày. Việc xem, chọn, áp dụng và hoàn tác không gọi Gemini. Nhà cung cấp có thể tính phí độc lập theo mức sử dụng.
 - Các mã lỗi gồm 400 cho dữ liệu, 401 cho phiên, 403 cho CSRF, 409 cho đổi tài khoản hoặc trùng yêu cầu, 429 cho hạn mức, 502 cho phản hồi không đạt, 503 cho thiếu cấu hình hoặc sự cố nhà cung cấp, 504 cho quá thời gian chờ.
 
 ## Kiểm thử

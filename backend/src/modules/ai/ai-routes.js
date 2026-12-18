@@ -4,7 +4,7 @@ import { HttpError } from '../../middleware/error-handler.js';
 import { handleAuthError, handleCsrfError } from '../auth/auth-errors.js';
 import { checkWorkspaceAccount } from '../auth/auth-session.js';
 import { readUsage } from './ai-repository.js';
-import { rewriteSummary } from './ai-service.js';
+import { rewrite } from './ai-service.js';
 
 export function createAiRouter({ pool, auth, config, request }) {
   const router = Router();
@@ -21,7 +21,7 @@ export function createAiRouter({ pool, auth, config, request }) {
   router.post('/rewrite', async (req, res) => {
     const controller = new AbortController();
     res.once('close', () => { if (!res.writableEnded) controller.abort(); });
-    const result = await rewriteSummary({ pool, ai, request }, req.account.id, req.body, controller.signal);
+    const result = await rewrite({ pool, ai, request }, req.account.id, req.body, controller.signal);
     if (!res.destroyed && result) res.json(result);
   });
   router.use(handleCsrfError, handleAuthError);

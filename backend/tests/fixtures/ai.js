@@ -27,8 +27,12 @@ export async function aiFixture(t, geminiFetch, options = {}) {
 }
 
 export function geminiResponse(suggestion) {
+  return geminiJson({ suggestion });
+}
+
+export function geminiJson(output) {
   return Response.json({
-    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({ suggestion }) }] } }],
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output) }] } }],
     usageMetadata: { promptTokenCount: 90, candidatesTokenCount: 50 },
   });
 }

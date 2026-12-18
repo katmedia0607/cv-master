@@ -7,11 +7,13 @@ CV Master là ứng dụng tạo, lưu và xuất CV. Bạn có thể chọn m�
 - Đăng nhập rồi mở **Trình tạo CV → CV đã lưu** để tạo, mở, cập nhật hoặc xóa một CV trong PostgreSQL. Tùy chọn **Tự động lưu CV này vào tài khoản** áp dụng cho hồ sơ đang mở trong tab đó.
 - Khi mất mạng, bạn có thể tiếp tục sửa CV trong tab đang mở. Khi hai tab cùng sửa một phiên bản, chọn **Lưu bản mới** để giữ phần vừa chỉnh hoặc **Mở bản mới nhất** để dùng nội dung trên máy chủ.
 
-## AI viết lại giới thiệu
+## AI viết lại giới thiệu và chuẩn hóa STAR
 
 Đặt `GEMINI_API_KEY` trong `backend/.env`, chạy `npm run db:migrate` và khởi động lại Node. Đăng nhập và mở **Trình tạo CV → Giới thiệu bản thân → Gợi ý viết lại**. Bạn có thể so sánh, viết lại hoặc bỏ qua. Chỉ **Áp dụng** mới thay đổi CV. [Xem cách cấu hình, hạn mức và kiểm thử](backend/src/modules/ai/README.md).
 
-Mỗi tài khoản có mặc định 10 lượt thành công mỗi ngày, tối đa 3 yêu cầu mỗi phút. Khi bạn yêu cầu gợi ý, ứng dụng gửi phần giới thiệu và vị trí ứng tuyển đến Gemini. Kiểm tra kỹ dữ kiện trước khi áp dụng. Khi chưa có khóa, bạn vẫn có thể tự sửa CV.
+Trong **Kinh nghiệm làm việc**, chọn **Chuẩn hóa STAR** ở công việc cần sửa. Chọn từ 1 đến 5 dòng để gửi cùng chức danh. Xem lại số liệu và căn cứ, đánh dấu những câu muốn dùng rồi chọn **Áp dụng**. Nếu thiếu dữ kiện, chọn **Đóng và bổ sung vào dòng gốc**. Bạn có thể hoàn tác lần áp dụng gần nhất trước khi chỉnh sửa tiếp, đổi CV, đăng xuất hoặc tải lại trang.
+
+Mỗi tài khoản dùng chung hạn mức mặc định 10 lượt thành công mỗi ngày, tối đa 3 yêu cầu mỗi phút. Với phần giới thiệu, ứng dụng gửi nội dung và vị trí ứng tuyển đến Gemini. Kiểm tra kỹ dữ kiện trước khi áp dụng. Khi chưa có khóa, bạn vẫn có thể tự sửa CV.
 
 ## Kiểm tra và so khớp CV
 

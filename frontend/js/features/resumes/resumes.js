@@ -124,6 +124,7 @@
     $('saved-resume-update').hidden = !current;
     $('resume-autosave-option').hidden = !current;
     $('resume-autosave').checked = autosave;
+    document.dispatchEvent(new Event('resume-selection-updated'));
   }
 
   function renderBusy() {
@@ -395,6 +396,7 @@
 
   window.analysisAccount = () => ({
     owner: accountId,
+    label: current?.label,
     base: current ? {id:current.id, version:current.version} : null,
     clean: Boolean(current && current.snapshot === JSON.stringify(workspaceSnapshot())),
   });

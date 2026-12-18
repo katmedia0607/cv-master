@@ -29,6 +29,9 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-indigo-700">Kinh nghiệm #${idx + 1}</span>
             <div class="flex items-center gap-2">
+              <button type="button" data-star="${idx}" aria-haspopup="dialog" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Chuẩn hóa STAR</span>
+              </button>
               ${cvData.experiences.length > 1 ? `<button onclick="removeExperienceItem(${idx})" aria-label="Xóa kinh nghiệm ${idx + 1}" class="text-rose-500 hover:text-rose-700 text-xs px-1.5"><i class="fa-solid fa-trash"></i></button>` : ''}
             </div>
           </div>
@@ -38,6 +41,8 @@
             <input type="text" value="${escapeHtml(exp.period)}" oninput="updateExpField(${idx}, 'period', this.value)" aria-label="Thời gian" placeholder="Thời gian" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
           </div>
           <textarea rows="3" oninput="updateExpBullets(${idx}, this.value)" class="w-full p-2.5 text-xs rounded-lg border border-slate-300 bg-white leading-relaxed" aria-label="Thành tựu kinh nghiệm ${idx + 1}" placeholder="Mỗi dòng là 1 thành tựu...">${escapeHtml(exp.bullets.join('\n'))}</textarea>
+          <button type="button" class="star-stop" hidden>Hủy yêu cầu</button>
+          <p class="star-status" role="status" hidden></p>
         </div>
       `).join('');
     }

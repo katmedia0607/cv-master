@@ -722,33 +722,61 @@
       <p id="saved-resumes-status" class="saved-resumes-status" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
   </dialog>
+  <dialog id="star-picker" aria-labelledby="star-title" aria-describedby="star-privacy">
+    <header class="ai-dialog-header">
+      <div><h2 id="star-title">Chuẩn hóa STAR</h2><p id="star-context"></p></div>
+      <button id="star-close" type="button" aria-label="Đóng chọn dòng">×</button>
+    </header>
+    <div class="ai-body">
+      <p id="star-privacy">Gemini sẽ nhận chức danh và các dòng bạn chọn. Hãy bỏ thông tin riêng tư trước khi gửi.</p>
+      <div id="star-lines" role="group" aria-label="Chọn từ 1 đến 5 dòng"></div>
+    </div>
+    <div class="ai-actions">
+      <p id="star-count" role="status"></p>
+      <div class="ai-action-row">
+        <button id="star-cancel" type="button">Hủy</button>
+        <button id="star-send" type="button">Tạo đề xuất STAR</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="ai-rewrite-dialog" aria-labelledby="ai-rewrite-title" aria-describedby="ai-review-note">
     <header class="ai-dialog-header">
       <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M18 9c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
         <path d="M29 6v8m-4-4h8M29 26v6m-3-3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
-      <div><h2 id="ai-rewrite-title">Viết lại giới thiệu</h2><p>So sánh hai phiên bản trước khi chọn.</p></div>
+      <div><h2 id="ai-rewrite-title">Viết lại giới thiệu</h2><p id="ai-review-context"></p></div>
       <button type="button" id="ai-rewrite-close" aria-label="Đóng đề xuất" autofocus>×</button>
     </header>
     <div class="ai-body">
-      <section class="ai-version">
-        <h3>Bản hiện tại</h3>
-        <p id="ai-original"></p>
-      </section>
-      <section class="ai-version ai-proposal">
-        <h3>Đề xuất từ AI</h3>
-        <p id="ai-suggestion" aria-live="polite"></p>
-      </section>
+      <div id="ai-review-list"></div>
+      <template id="ai-review-item">
+        <section class="ai-review-item">
+          <label class="ai-row-label" hidden><input type="checkbox"><span></span></label>
+          <div class="ai-compare">
+            <div class="ai-version">
+              <h3>Bản hiện tại</h3>
+              <p class="ai-before"></p>
+            </div>
+            <div class="ai-version ai-proposal">
+              <h3>Đề xuất từ AI</h3>
+              <p class="ai-after"></p>
+            </div>
+          </div>
+          <p class="ai-reason" hidden></p>
+          <p class="ai-question" hidden></p>
+        </section>
+      </template>
       <p id="ai-review-note">Hãy kiểm tra kỹ thông tin và số liệu trước khi áp dụng.</p>
     </div>
     <div class="ai-actions">
       <p id="ai-rewrite-message" role="status" hidden></p>
       <div class="ai-action-row">
-        <span id="ai-remaining"></span>
+        <span id="ai-remaining" aria-live="polite"></span>
         <button id="ai-dismiss" type="button">Bỏ qua</button>
         <button id="ai-regenerate" type="button">Viết lại</button>
-        <button id="ai-apply" type="button">Áp dụng</button>
+        <button id="ai-apply" type="button" aria-live="polite">Áp dụng</button>
       </div>
     </div>
   </dialog>
@@ -772,7 +800,9 @@
   <script defer src="./js/features/audit/audit.js"></script>
   <script defer src="./js/features/jd-match/jd-match.js"></script>
   <script defer src="./js/services/ai-api.js"></script>
+  <script defer src="./js/features/ai/proposal-review.js"></script>
   <script defer src="./js/features/ai/rewrite.js"></script>
+  <script defer src="./js/features/ai/experience-rewrite.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

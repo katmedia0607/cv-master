@@ -1,9 +1,23 @@
 import { HttpError } from '../../middleware/error-handler.js';
-import { summaryInstructions } from './prompts.js';
+import { summaryInstructions, experienceInstructions } from './prompts.js';
 
 const tokenCount = value => Number.isSafeInteger(value) && value >= 0 && value < 2 ** 31 ? value : null;
 
-export async function generateSummary({ apiKey, model }, { content, jobTitle }, signal, request = fetch) {
+const string = { type: 'string' };
+const summarySchema = { type: 'object', properties: { suggestion: string }, required: ['suggestion'] };
+const fields = { id: string, suggestion: string, situation: string, task: string, action: string, result: string };
+const experienceSchema = {
+  type: 'object', required: ['suggestions'],
+  properties: { suggestions: {
+    type: 'array', items: { type: 'object', properties: fields, required: Object.keys(fields) },
+  } },
+};
+
+export async function generateRewrite({ apiKey, model }, input, signal, request = fetch) {
+  const experience = input.target === 'experience';
+  const dataToSend = experience
+    ? { role: input.role, bullets: input.bullets }
+    : { content: input.content, jobTitle: input.jobTitle };
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const response = await request(url, {
     method: 'POST',
@@ -11,14 +25,12 @@ export async function generateSummary({ apiKey, model }, { content, jobTitle }, 
     redirect: 'error',
     signal,
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: summaryInstructions }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify({ content, jobTitle }) }] }],
+      systemInstruction: { parts: [{ text: experience ? experienceInstructions : summaryInstructions }] },
+      contents: [{ role: 'user', parts: [{ text: JSON.stringify(dataToSend) }] }],
       generationConfig: {
-        maxOutputTokens: 2048,
+        maxOutputTokens: experience ? 6144 : 2048,
         responseMimeType: 'application/json',
-        responseJsonSchema: {
-          type: 'object', properties: { suggestion: { type: 'string' } }, required: ['suggestion'],
-        },
+        responseJsonSchema: experience ? experienceSchema : summarySchema,
       },
     }),
   });

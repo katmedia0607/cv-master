@@ -15,7 +15,7 @@ export async function readUsage(db, userId, limit) {
   return { limit, used: row.used, remaining: Math.max(0, limit - row.used), resetAt: row.reset_at };
 }
 
-export async function reserveRewrite(pool, userId, { dailyLimit, minuteLimit, model }) {
+export async function reserveRewrite(pool, userId, { dailyLimit, minuteLimit, model }, feature) {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
@@ -34,7 +34,7 @@ export async function reserveRewrite(pool, userId, { dailyLimit, minuteLimit, mo
     if (recent.attempts >= minuteLimit) throw new HttpError(429, 'AI_RATE_LIMIT', 'Bạn đã gửi nhiều yêu cầu. Hãy thử lại sau một phút.');
     const { rows: [entry] } = await db.query(`
       INSERT INTO ai_usage_logs(user_id, feature, provider, model, status)
-      VALUES ($1, 'rewrite_summary', 'gemini', $2, 'pending') RETURNING id`, [userId, model]);
+      VALUES ($1, $3, 'gemini', $2, 'pending') RETURNING id`, [userId, model, feature]);
     await db.query('COMMIT');
     return entry.id;
   } catch (error) {

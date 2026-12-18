@@ -1,21 +1,24 @@
 import { HttpError } from '../../middleware/error-handler.js';
 import { finishRewrite, readUsage, reserveRewrite } from './ai-repository.js';
-import { parseRewrite, validateSuggestion } from './ai-validation.js';
-import { generateSummary } from './gemini-client.js';
+import { parseRewrite, validateSuggestion, validateExperience } from './ai-validation.js';
+import { generateRewrite } from './gemini-client.js';
 
-export async function rewriteSummary({ pool, ai, request }, userId, body, signal) {
+export async function rewrite({ pool, ai, request }, userId, body, signal) {
   const input = parseRewrite(body);
   if (!ai.apiKey) throw new HttpError(503, 'AI_NOT_CONFIGURED', 'Tính năng AI chưa được cấu hình. Bạn vẫn có thể tự chỉnh sửa CV.');
-  const id = await reserveRewrite(pool, userId, ai);
+  const experience = input.target === 'experience';
+  const id = await reserveRewrite(pool, userId, ai, experience ? 'rewrite_experience' : 'rewrite_summary');
   const deadline = AbortSignal.timeout(ai.timeoutMs);
   const stop = AbortSignal.any([signal, deadline]);
-  let suggestion, tokens;
+  let output, tokens;
   try {
     stop.throwIfAborted();
-    const result = await generateSummary(ai, input, stop, request);
+    const result = await generateRewrite(ai, input, stop, request);
     stop.throwIfAborted();
     tokens = result.tokens;
-    suggestion = validateSuggestion(result.text, input.content);
+    output = experience
+      ? { targetId: input.targetId, suggestions: validateExperience(result.text, input.bullets) }
+      : { suggestion: validateSuggestion(result.text, input.content) };
   } catch (error) {
     await finishRewrite(pool, id, signal.aborted ? 'cancelled' : 'failed', tokens);
     if (signal.aborted) return null;
@@ -26,7 +29,7 @@ export async function rewriteSummary({ pool, ai, request }, userId, body, signal
   await finishRewrite(pool, id, 'success', tokens);
   const usage = await readUsage(pool, userId, ai.dailyLimit);
   return {
-    target: input.target, baseRevision: input.baseRevision, suggestion,
+    target: input.target, baseRevision: input.baseRevision, ...output,
     remainingUsage: usage.remaining, limit: usage.limit, resetAt: usage.resetAt,
   };
 }

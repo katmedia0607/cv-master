@@ -50,7 +50,7 @@ function sameAnalysisInput(snapshot) {
   );
 }
 
-async function verifySuggestion(snapshot) {
+async function verifySuggestion(snapshot, conflictMessage) {
   if (!sameAnalysisInput(snapshot))
     throw new Error('Nguồn đã thay đổi. Hãy phân tích lại trước khi áp dụng.');
   const base = snapshot.source.base;
@@ -61,7 +61,7 @@ async function verifySuggestion(snapshot) {
       resume.version !== base.version ||
       !sameAnalysisInput(snapshot)
     )
-      throw new Error('Phiên bản CV đã thay đổi. Hãy mở lại CV và phân tích lại.');
+      throw new Error(conflictMessage || 'Phiên bản CV đã thay đổi. Hãy mở lại CV và phân tích lại.');
   }
 }
 

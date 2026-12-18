@@ -5,6 +5,7 @@ let workspaceRevision = 0;
 let draftTimer;
 
 function scheduleDraftSave() {
+  document.dispatchEvent(new Event('cv-rendered'));
   clearTimeout(draftTimer);
   syncPreviewDocumentName();
   document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Đang lưu nháp trên máy…';
@@ -55,6 +56,7 @@ function restoreDraft() {
 
 function replaceWorkspaceWithSavedResume(draft) {
   workspaceRevision += 1;
+  document.dispatchEvent(new Event('workspace-replaced'));
   applyWorkspaceDraft(draft);
   document.querySelector('#view-builder input[type="file"]').value = '';
   syncFormInputsFromData();
@@ -73,6 +75,7 @@ function transitionWorkspaceAccount(user) {
   const jdInput = document.getElementById('jd-input-text');
   jdInput.value = jdInput.defaultValue;
   workspaceRevision += 1;
+  document.dispatchEvent(new Event('workspace-replaced'));
   document.querySelector('#view-builder input[type="file"]').value = '';
   document.getElementById('app-toast')?.remove();
 
@@ -100,6 +103,7 @@ function importGuestWorkspaceDraft() {
     return false;
   }
   workspaceRevision += 1;
+  document.dispatchEvent(new Event('workspace-replaced'));
   applyWorkspaceDraft(guestDraft);
   clearSavedResumeSelection();
   syncFormInputsFromData();

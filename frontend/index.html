@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./css/home.css" />
   <link rel="stylesheet" href="./css/auth.css" />
   <link rel="stylesheet" href="./css/resumes.css" />
+  <link rel="stylesheet" href="./css/ai.css" />
 </head>
 <body data-view="home" data-mobile-view="edit" class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white overflow-x-hidden">
 
@@ -317,8 +318,17 @@
                 <i class="fa-solid fa-bullseye text-indigo-600"></i>
                 <span>Giới thiệu bản thân</span>
               </h3>
+              <button id="ai-summary-button" type="button" aria-haspopup="dialog" aria-describedby="ai-summary-hint" class="px-2.5 py-1 rounded-lg ai-gradient text-white text-[11px] font-bold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Gợi ý viết lại</span>
+              </button>
             </div>
             <textarea aria-label="Giới thiệu bản thân" id="inp-summary" rows="3" oninput="updatePersonal('summary', this.value)" class="w-full mt-1 p-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"></textarea>
+            <div class="ai-summary-info">
+              <span id="ai-summary-hint">Khi bạn yêu cầu gợi ý, Gemini nhận phần giới thiệu và vị trí ứng tuyển.</span>
+              <button id="ai-summary-cancel" type="button" hidden>Hủy yêu cầu</button>
+            </div>
+            <p id="ai-summary-status" role="status" aria-live="polite" hidden></p>
           </div>
 
           <!-- 3. WORK EXPERIENCE -->
@@ -712,6 +722,36 @@
       <p id="saved-resumes-status" class="saved-resumes-status" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
   </dialog>
+  <dialog id="ai-rewrite-dialog" aria-labelledby="ai-rewrite-title" aria-describedby="ai-review-note">
+    <header class="ai-dialog-header">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M18 9c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M29 6v8m-4-4h8M29 26v6m-3-3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div><h2 id="ai-rewrite-title">Viết lại giới thiệu</h2><p>So sánh hai phiên bản trước khi chọn.</p></div>
+      <button type="button" id="ai-rewrite-close" aria-label="Đóng đề xuất" autofocus>×</button>
+    </header>
+    <div class="ai-body">
+      <section class="ai-version">
+        <h3>Bản hiện tại</h3>
+        <p id="ai-original"></p>
+      </section>
+      <section class="ai-version ai-proposal">
+        <h3>Đề xuất từ AI</h3>
+        <p id="ai-suggestion" aria-live="polite"></p>
+      </section>
+      <p id="ai-review-note">Hãy kiểm tra kỹ thông tin và số liệu trước khi áp dụng.</p>
+    </div>
+    <div class="ai-actions">
+      <p id="ai-rewrite-message" role="status" hidden></p>
+      <div class="ai-action-row">
+        <span id="ai-remaining"></span>
+        <button id="ai-dismiss" type="button">Bỏ qua</button>
+        <button id="ai-regenerate" type="button">Viết lại</button>
+        <button id="ai-apply" type="button">Áp dụng</button>
+      </div>
+    </div>
+  </dialog>
   <!-- ================= APPLICATION LOGIC ================= -->
   <!-- Classic scripts share the existing state and event handlers; keep this load order. -->
   <script defer src="./js/data/role-presets.js"></script>
@@ -731,6 +771,8 @@
   <script defer src="./js/features/analysis/workspace.js"></script>
   <script defer src="./js/features/audit/audit.js"></script>
   <script defer src="./js/features/jd-match/jd-match.js"></script>
+  <script defer src="./js/services/ai-api.js"></script>
+  <script defer src="./js/features/ai/rewrite.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

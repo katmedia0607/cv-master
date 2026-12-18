@@ -1,0 +1,81 @@
+#ai-summary-button { flex-shrink: 0; }
+#ai-summary-button:disabled { cursor: progress; opacity: .78; }
+#ai-summary-button[aria-busy="true"] i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ffffff66;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: ai-turn .8s linear infinite;
+}
+#ai-summary-button[aria-busy="true"] i::before { content: none; }
+@keyframes ai-turn { to { transform: rotate(360deg); } }
+.ai-summary-info, #ai-summary-status {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--account-muted);
+}
+.ai-summary-info { display: flex; align-items: center; gap: 10px; }
+#ai-summary-cancel { flex: none; color: var(--account-link); font-weight: 650; }
+#ai-summary-status.ai-error, #ai-rewrite-message.ai-error { color: #b91c1c; }
+html[data-theme="dark"] :is(#ai-summary-status, #ai-rewrite-message).ai-error { color: #ff9090; }
+#ai-rewrite-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(596px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88dvh, 820px);
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid var(--account-line);
+  border-radius: 22px;
+  color: var(--account-text);
+  background: var(--account-surface);
+  box-shadow: 0 24px 80px #150f303b;
+  text-align: left;
+  line-height: 1.5;
+}
+#ai-rewrite-dialog[open] { display: flex; flex-direction: column; }
+#ai-rewrite-dialog::backdrop { background: #17122870; backdrop-filter: blur(4px); }
+body:has(#ai-rewrite-dialog[open]) { overflow: hidden; }
+.ai-dialog-header { padding: 22px 24px 18px; display: flex; gap: 13px; align-items: center; }
+.ai-dialog-header svg { color: var(--account-link); background: var(--account-tint); flex: none; border-radius: 13px; }
+.ai-dialog-header h2 { font-size: 18px; font-weight: 700; letter-spacing: -.4px; margin: 0; }
+.ai-dialog-header p, #ai-review-note, #ai-remaining, #ai-rewrite-message {
+  font-size: 12px;
+  color: var(--account-muted);
+  margin: 2px 0 0;
+}
+#ai-rewrite-dialog button { cursor: pointer; border: 1px solid transparent; color: inherit; border-radius: 10px; }
+#ai-rewrite-dialog button:focus-visible { outline: 2px solid var(--account-link); outline-offset: 2px; }
+#ai-rewrite-dialog button:disabled { opacity: .52; cursor: default; }
+#ai-rewrite-dialog button:enabled:hover { background: var(--account-tint); }
+#ai-rewrite-close { margin-left: auto; flex: none; font: 24px/1 sans-serif; background: transparent; width: 36px; height: 36px; }
+.ai-body { padding: 0 24px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.ai-version { border: 1px solid var(--account-line); border-radius: 15px; padding: 15px 17px; }
+.ai-version h3 { font-size: 13px; color: var(--account-muted); font-weight: 650; margin: 0 0 7px; }
+.ai-version p { font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.ai-proposal { background: var(--account-tint); border-color: color-mix(in srgb, var(--account-link) 30%, transparent); margin: 12px 0; }
+.ai-proposal h3 { color: var(--account-link); }
+.ai-actions { padding: 16px 24px; border-top: 1px solid var(--account-line); }
+#ai-rewrite-message { margin: 0 0 10px; }
+.ai-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#ai-remaining { margin-right: auto; font-variant-numeric: tabular-nums; }
+.ai-action-row button { font-size: 13px; font-weight: 600; padding: 0 15px; min-height: 40px; background: transparent; }
+#ai-rewrite-dialog #ai-regenerate { border-color: var(--account-line); }
+#ai-rewrite-dialog #ai-apply { color: white; background: var(--account-primary); }
+#ai-rewrite-dialog #ai-apply:enabled:hover { background: var(--account-primary-hover); }
+@media (max-width: 540px) {
+  #ai-rewrite-dialog { max-height: 94dvh; border-radius: 17px; }
+  .ai-dialog-header { padding: 16px; gap: 10px; }
+  .ai-dialog-header h2 { font-size: 16px; }
+  .ai-body { padding: 0 16px 14px; }
+  .ai-version { padding: 13px; }
+  .ai-actions { padding: 12px 16px; }
+  #ai-remaining { width: 100%; }
+  .ai-action-row button { flex: 1; padding: 0 4px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #ai-summary-button[aria-busy="true"] i { animation: none; } }
+@media print { #ai-rewrite-dialog[open] { display: none; } }

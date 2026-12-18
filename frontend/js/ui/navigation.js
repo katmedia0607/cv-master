@@ -5,6 +5,7 @@
       if (!['home', 'builder', 'templates', 'fixer', 'jd'].includes(tabName)) return;
       dismissAccountPage();
       const changedView = document.body.dataset.view !== tabName;
+      if (changedView && document.body.dataset.view === 'builder') document.dispatchEvent(new Event('builder-left'));
       const pages = {
         home: ['Trang chủ', 'Trang chủ', 'Chào mừng bạn đến với CV Master.'],
         builder: ['Trình tạo CV', 'Hồ sơ của tôi', 'Kể câu chuyện của bạn. Tạo dấu ấn riêng.'],

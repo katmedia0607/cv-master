@@ -1,29 +1,43 @@
     // =========================================================================
     // 3. RENDER LIVE A4 CV SHEET
     // =========================================================================
-    function getAvatarOrInitialsHtml(sizeClasses = 'w-16 h-16', bgStyle = '') {
-      const initials = cvData.name.trim().split(/\s+/).slice(-2).map(w => w[0] || '').join('').toUpperCase();
-      if (typeof customAvatarUrl === 'string' && customAvatarUrl.startsWith('data:image/')) {
-        return `<img src="${escapeHtml(customAvatarUrl)}" alt="Avatar" class="${sizeClasses} rounded-2xl object-cover border-2 border-white shadow-md shrink-0" />`;
-      }
-      return `<div class="${sizeClasses} rounded-2xl flex items-center justify-center text-xl font-extrabold text-white shadow-md shrink-0" style="${bgStyle}">${escapeHtml(initials)}</div>`;
-    }
-
     function renderA4CV() {
-      const sheet = document.getElementById('a4-cv-sheet');
       const { layout, templateId, templateName } = activeStyle;
-      const color = /^#[0-9a-f]{6}$/i.test(activeStyle.color) ? activeStyle.color : DEFAULT_CV_STYLE.color;
-      const accent = /^#[0-9a-f]{6}$/i.test(activeStyle.accent) ? activeStyle.accent : DEFAULT_CV_STYLE.accent;
-      const fontClass = FONT_CYCLE.includes(activeStyle.fontClass) ? activeStyle.fontClass : DEFAULT_CV_STYLE.fontClass;
       const codeStr = String(templateId).padStart(2, '0');
-
       // Sync badges
       document.getElementById('current-template-badge').textContent = `#${codeStr} - ${templateName}`;
       document.getElementById('toolbar-template-indicator').textContent = `Mẫu ${codeStr}/50`;
       const galName = document.getElementById('gallery-active-name');
       if (galName) galName.textContent = `#${codeStr} - ${templateName}`;
       document.getElementById('layout-selector').value = layout;
-      document.getElementById('font-selector').value = fontClass;
+      document.getElementById('font-selector').value = FONT_CYCLE.includes(activeStyle.fontClass) ? activeStyle.fontClass : DEFAULT_CV_STYLE.fontClass;
+
+      renderPreviewDocument(workspaceSnapshot());
+      if (typeof scheduleDraftSave === 'function') scheduleDraftSave();
+    }
+
+    // Painting a translation must not queue an editor draft or account autosave.
+    function renderPreviewDocument(data) {
+      document.getElementById('a4-cv-sheet').innerHTML = cvDocumentHtml(data);
+      if (typeof fitPreview === 'function') requestAnimationFrame(fitPreview);
+    }
+
+
+    // Independent previews must never trigger draft saves or change global editor state.
+    function cvDocumentHtml({ cvData, activeStyle, currentLang, customAvatarUrl }) {
+      function getAvatarOrInitialsHtml(sizeClasses = 'w-16 h-16', bgStyle = '') {
+        const initials = cvData.name.trim().split(/\s+/).slice(-2).map(w => w[0] || '').join('').toUpperCase();
+        if (typeof customAvatarUrl === 'string' && customAvatarUrl.startsWith('data:image/')) {
+          return `<img src="${escapeHtml(customAvatarUrl)}" alt="Avatar" class="${sizeClasses} rounded-2xl object-cover border-2 border-white shadow-md shrink-0" />`;
+        }
+        return `<div class="${sizeClasses} rounded-2xl flex items-center justify-center text-xl font-extrabold text-white shadow-md shrink-0" style="${bgStyle}">${escapeHtml(initials)}</div>`;
+      }
+
+      const { layout, templateId } = activeStyle;
+      const color = /^#[0-9a-f]{6}$/i.test(activeStyle.color) ? activeStyle.color : DEFAULT_CV_STYLE.color;
+      const accent = /^#[0-9a-f]{6}$/i.test(activeStyle.accent) ? activeStyle.accent : DEFAULT_CV_STYLE.accent;
+      const fontClass = FONT_CYCLE.includes(activeStyle.fontClass) ? activeStyle.fontClass : DEFAULT_CV_STYLE.fontClass;
+      const codeStr = String(templateId).padStart(2, '0');
 
       const certsList = cvData.certs.split(';').map(s => s.trim()).filter(Boolean);
       const extra = cvData.additionalInfo?.trim();
@@ -318,7 +332,7 @@
                 </h2>
                 <p class="text-xs font-bold text-slate-900">${escapeHtml(cvData.education.school)} (${escapeHtml(cvData.education.period)})</p>
                 <p class="text-xs text-slate-700">${escapeHtml(cvData.education.degree)} — ${escapeHtml(cvData.education.gpa)}</p>
-                <p class="text-[11px] text-slate-600 mt-2"><b>Chứng chỉ:</b> ${escapeHtml(cvData.certs)}</p>
+                <p class="text-[11px] text-slate-600 mt-2"><b>${currentLang === 'vi' ? 'Chứng chỉ' : 'Certifications'}</b> ${escapeHtml(cvData.certs)}</p>
               </div>
             </div>
           </div>
@@ -340,8 +354,8 @@
               </div>
               <div class="text-right text-xs space-y-1 text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div><b>Email:</b> ${escapeHtml(cvData.email)}</div>
-                <div><b>Phone:</b> ${escapeHtml(cvData.phone)}</div>
-                <div><b>Location:</b> ${escapeHtml(cvData.location)}</div>
+                <div><b>${currentLang === 'vi' ? 'Điện thoại:' : 'Phone:'}</b> ${escapeHtml(cvData.phone)}</div>
+                <div><b>${currentLang === 'vi' ? 'Địa chỉ:' : 'Location:'}</b> ${escapeHtml(cvData.location)}</div>
               </div>
             </div>
 
@@ -366,13 +380,13 @@
 
             <div class="grid grid-cols-12 gap-6 pt-4 border-t border-slate-200">
               <div class="col-span-7">
-                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${accent}">TECH & SKILLS STACK</h3>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${accent}">${currentLang === 'vi' ? 'CÔNG NGHỆ VÀ KỸ NĂNG' : 'TECH & SKILLS STACK'}</h3>
                 <div class="flex flex-wrap gap-1.5">
                   ${cvData.skills.map(sk => `<span class="px-2.5 py-1 rounded-full text-xs font-bold text-white" style="background:${color}">${escapeHtml(sk)}</span>`).join('')}
                 </div>
               </div>
               <div class="col-span-5">
-                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${accent}">EDUCATION</h3>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${accent}">${currentLang === 'vi' ? 'HỌC VẤN' : 'EDUCATION'}</h3>
                 <p class="text-xs font-bold">${escapeHtml(cvData.education.school)}</p>
                 <p class="text-xs text-slate-600">${escapeHtml(cvData.education.degree)}</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(cvData.education.gpa)}</p>
@@ -437,7 +451,7 @@
                   <h3 class="text-xs font-extrabold uppercase mb-2" style="color:${accent}">${currentLang === 'vi' ? 'HỌC VẤN & CHỨNG CHỈ' : 'EDUCATION'}</h3>
                   <p class="text-xs font-bold text-slate-900">${escapeHtml(cvData.education.school)}</p>
                   <p class="text-xs text-slate-600">${escapeHtml(cvData.education.degree)} (${escapeHtml(cvData.education.gpa)})</p>
-                  <p class="text-[11px] text-slate-500 mt-2"><b>Chứng chỉ:</b> ${escapeHtml(cvData.certs)}</p>
+                  <p class="text-[11px] text-slate-500 mt-2"><b>${currentLang === 'vi' ? 'Chứng chỉ' : 'Certifications'}</b> ${escapeHtml(cvData.certs)}</p>
                 </div>
               </div>
             </div>
@@ -445,7 +459,5 @@
         `;
       }
 
-      sheet.innerHTML = html;
-      if (typeof scheduleDraftSave === 'function') scheduleDraftSave();
-      if (typeof fitPreview === 'function') requestAnimationFrame(fitPreview);
+      return html;
     }

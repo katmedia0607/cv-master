@@ -191,6 +191,7 @@
   async function resumeRequest(path, context, method = 'GET', payload) {
     const { signal, owner } = context;
     const headers = { 'X-Workspace-Account': owner };
+    if (context.copyId) headers['X-Resume-Copy-Id'] = context.copyId;
     const options = { method, headers };
     if (method !== 'GET') {
       if (!csrfToken) csrfToken = (await request('/api/v1/auth/csrf', signal)).csrfToken;
@@ -208,6 +209,17 @@
       return request(apiRoot + path, signal, options);
     }
   }
+
+  // Save an independent copy without switching the open CV or changing its autosave target.
+  window.saveTranslatedCopy = async (context, payload) => {
+    if (!accountId || accountId !== context.owner) throw new Error('Tài khoản đã thay đổi.');
+    const { resume } = await resumeRequest('', context, 'POST', payload);
+    if (accountId !== context.owner) return;
+    const { document: savedDocument, ...metadata } = resume;
+    resumes = [metadata, ...resumes.filter(item => item.id !== metadata.id)];
+    renderList();
+    return metadata;
+  };
 
   async function run(message, action, onError) {
     if (!accountId || pending) return;

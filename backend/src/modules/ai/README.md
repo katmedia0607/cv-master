@@ -1,4 +1,4 @@
-# CV Master · AI viết lại giới thiệu và chuẩn hóa kinh nghiệm STAR
+# CV Master · AI viết giới thiệu, chuẩn hóa STAR, gợi ý kỹ năng và dịch CV
 
 ## Chạy trên máy
 
@@ -29,13 +29,29 @@ Server trả về `targetId` và danh sách `suggestions` theo thứ tự đầu
 
 Người dùng chọn các dòng muốn áp dụng. Nếu cần thêm dữ kiện, nút **Đóng và bổ sung vào dòng gốc** đưa con trỏ về đúng vị trí mà không sửa CV. Cửa sổ dùng chung kiểm tra tài khoản, tài liệu và phiên bản trước khi cập nhật. Hoàn tác một lần chỉ còn hiệu lực khi nội dung chưa đổi trong cùng phiên và cùng CV. Nếu đang tự lưu, hoàn tác sẽ được đồng bộ như một lần chỉnh sửa.
 
+## Gợi ý kỹ năng
+
+`POST /api/v1/ai/skills` nhận `target` bằng `skills`, `baseRevision`, vị trí `jobTitle` tối đa 256 ký tự, nội dung `experience` tối đa 4.000 ký tự và mảng `skills` hiện có. Phải có vị trí hoặc kinh nghiệm. Khi đã có 100 kỹ năng, ứng dụng chặn yêu cầu thêm. Phản hồi chứa tối đa 6 gợi ý, mỗi gợi ý có `skill` và `reason`. Máy chủ loại tên trùng sau khi chuẩn hóa hoa thường, khoảng trắng và một số dấu phân cách. Người dùng tự xác nhận kỹ năng và có thể hoàn tác.
+
+## Dịch CV Việt – Anh
+
+`POST /api/v1/ai/translate` nhận `target` bằng `translation`, `baseRevision`, `sourceLang`, `targetLang` và mảng `fields` gồm các cặp `id` và `text`. Mỗi đợt tối đa 80 mục và 10.000 ký tự sau bước thay các cụm cần giữ bằng mã tạm. Trường thông tin cá nhân, ảnh, tên công ty, trường học, thời gian, GPA, chứng chỉ và thiết kế nằm ngoài yêu cầu AI. Nội dung tự nhập có thể chứa tên riêng chưa nhận diện được. Người dùng nên khai báo những cụm này trước khi gửi.
+
+Trình duyệt tách từng dòng có nội dung thành một mục. Máy chủ đối chiếu từng `id`, kiểm tra giá trị và số lần xuất hiện của từng mã bảo vệ và số liệu trong dòng. Có thể đổi vị trí các cụm trong cùng dòng. Kết quả theo thứ tự yêu cầu, mỗi mục gồm `{ id, text }` nếu hợp lệ hoặc `{ id, warning }` nếu sai, thiếu hoặc trùng. Máy chủ bỏ qua mã lạ. Nếu không đọc được phản hồi hoặc không có mã nào khớp, API trả lỗi `502 AI_INVALID_OUTPUT`.
+
+Trình duyệt khôi phục dữ kiện và kiểm tra lại sau mỗi lần sửa. Dòng có cảnh báo dùng nội dung gốc và bị bỏ chọn đến khi sửa hợp lệ. Khi dựng bản sao A4, trình duyệt ghép các dòng đã chọn, giữ dòng trống và phần bỏ qua, rồi kiểm tra tổng độ dài từng mục. Người dùng cần kiểm tra ý nghĩa của câu, đặc biệt là mối quan hệ giữa tên, ngày tháng và số liệu.
+
+Chỉ khi xác nhận **Lưu bản sao**, trình duyệt mới gửi toàn bộ tài liệu tới `POST /api/v1/resumes` qua phiên đăng nhập. Gửi lại cùng `X-Resume-Copy-Id` sau khi mất kết nối chỉ trả về bản đã tạo khi tài khoản và nội dung khớp. Bản gốc và chế độ tự lưu của nó không đổi.
+
+Mỗi đợt có ít nhất một dòng được máy chủ chấp nhận tính một lượt theo ngày. Nếu toàn bộ các dòng đều có cảnh báo, API vẫn trả kết quả để sửa thủ công và ghi trạng thái `failed`. Lần gọi đó chỉ tính vào giới hạn theo phút. Nếu đợt sau gặp lỗi kết nối, chọn **Thử lại** để tiếp tục từ đợt lỗi hoặc **Xem phần đã dịch** để dùng các đợt trước. Thay đổi lựa chọn sẽ tạo kế hoạch dịch mới. Tất cả các yêu cầu AI đều kiểm tra phiên, tài khoản của tab và mã CSRF khi ghi.
+
 ## Hạn mức và xử lý lỗi
 
 [Migration 006](../../../migrations/006_ai_usage.sql) lưu mã người dùng, tác vụ, nhà cung cấp, model, trạng thái, số token nếu có, thời điểm và thời lượng. Bảng này không chứa khóa, văn bản CV hay kết quả AI.
 
 PostgreSQL khóa theo tài khoản trong lúc kiểm tra và giữ chỗ. Sau đó backend nhả kết nối trước khi gọi Gemini. Tối đa một yêu cầu đang xử lý mỗi tài khoản. Thời gian chờ Gemini là 20 giây. Yêu cầu tiếp theo có thể thu hồi chỗ bị kẹt sau 60 giây nếu tiến trình cũ đã dừng.
 
-- `rewrite_summary` và `rewrite_experience` dùng chung hạn mức. Một yêu cầu có ít nhất một đề xuất hợp lệ tính một lượt, kể cả khi chọn **Bỏ qua**. Lỗi, toàn bộ đề xuất bị chặn hoặc hủy trước khi có kết quả hợp lệ không trừ lượt ngày. Việc xem, chọn, áp dụng và hoàn tác không gọi Gemini. Nhà cung cấp có thể tính phí độc lập theo mức sử dụng.
+- `rewrite_summary`, `rewrite_experience`, `suggest_skills` và `translate_cv` dùng chung hạn mức. Một yêu cầu thành công tính một lượt, kể cả khi chọn **Bỏ qua**. Lỗi máy chủ, toàn bộ đề xuất bị chặn hoặc hủy trước khi có kết quả hợp lệ không trừ lượt ngày. Việc xem, chọn, áp dụng và hoàn tác không gọi Gemini. Nhà cung cấp có thể tính phí độc lập theo mức sử dụng.
 - Các mã lỗi gồm 400 cho dữ liệu, 401 cho phiên, 403 cho CSRF, 409 cho đổi tài khoản hoặc trùng yêu cầu, 429 cho hạn mức, 502 cho phản hồi không đạt, 503 cho thiếu cấu hình hoặc sự cố nhà cung cấp, 504 cho quá thời gian chờ.
 
 ## Kiểm thử

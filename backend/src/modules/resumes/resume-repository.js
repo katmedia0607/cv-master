@@ -34,14 +34,22 @@ export async function getResume(pool, ownerId, resumeId) {
   return row ? toResume(row) : null;
 }
 
-export async function createResume(pool, ownerId, label, { document, avatarBytes, avatarMediaType }) {
+export async function createResume(pool, ownerId, label, { document, avatarBytes, avatarMediaType }, copyId = null) {
   const { rows: [row] } = await pool.query(
-    `INSERT INTO resumes (owner_id, label, document, avatar_bytes, avatar_media_type)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO resumes (owner_id, label, document, avatar_bytes, avatar_media_type, id)
+     VALUES ($1, $2, $3, $4, $5, COALESCE($6::uuid, gen_random_uuid()))
+     ON CONFLICT (id) DO NOTHING
      RETURNING ${documentColumns}`,
-    [ownerId, label, document, avatarBytes, avatarMediaType],
+    [ownerId, label, document, avatarBytes, avatarMediaType, copyId],
   );
-  return toResume(row);
+  if (row) return toResume(row);
+  // A retry after a lost POST response may only recover the same owner's identical copy.
+  const { rows: [saved] } = await pool.query(
+    `SELECT ${documentColumns} FROM resumes WHERE owner_id = $1 AND label = $2 AND document = $3::jsonb
+       AND avatar_bytes IS NOT DISTINCT FROM $4 AND avatar_media_type IS NOT DISTINCT FROM $5 AND id = $6`,
+    [ownerId, label, document, avatarBytes, avatarMediaType, copyId],
+  );
+  return saved ? toResume(saved) : null;
 }
 
 // Lock the owner's row before classifying a failed version check.

@@ -47,6 +47,7 @@ function applyWorkspaceDraft(draft) {
   cvData = draft?.cvData ?? structuredClone(ROLE_PRESETS.fullstack);
   activeStyle = draft?.activeStyle ?? { ...DEFAULT_CV_STYLE };
   currentLang = draft?.currentLang === 'en' ? 'en' : 'vi';
+  document.getElementById('lang-btn-label').textContent = currentLang === 'vi' ? 'Dịch sang EN' : 'Dịch sang VI';
   customAvatarUrl = draft?.customAvatarUrl ?? '';
 }
 

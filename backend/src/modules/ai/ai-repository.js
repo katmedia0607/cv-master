@@ -15,7 +15,7 @@ export async function readUsage(db, userId, limit) {
   return { limit, used: row.used, remaining: Math.max(0, limit - row.used), resetAt: row.reset_at };
 }
 
-export async function reserveRewrite(pool, userId, { dailyLimit, minuteLimit, model }, feature) {
+export async function reserveUsage(pool, userId, { dailyLimit, minuteLimit, model }, feature) {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
@@ -45,7 +45,7 @@ export async function reserveRewrite(pool, userId, { dailyLimit, minuteLimit, mo
   }
 }
 
-export async function finishRewrite(pool, id, status, tokens = {}) {
+export async function finishUsage(pool, id, status, tokens = {}) {
   const result = await pool.query(`UPDATE ai_usage_logs
     SET status = $2, input_tokens = $3, output_tokens = $4,
         duration_ms = greatest(0, floor(extract(epoch FROM clock_timestamp() - created_at) * 1000))::int

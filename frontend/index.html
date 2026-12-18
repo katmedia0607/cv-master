@@ -185,7 +185,7 @@
     </section>
     <div class="page-heading">
       <div><div class="page-eyebrow"><span></span> SẴN SÀNG CHO CƠ HỘI TIẾP THEO</div><h1 id="page-title">Hồ sơ của tôi<span class="title-dot">.</span></h1><p id="page-description">Kể câu chuyện của bạn. Tạo dấu ấn riêng.</p></div>
-      <div class="page-actions"><span id="save-status" class="save-status" role="status"><i class="fa-solid fa-check"></i> Đã lưu nháp trên máy</span><button id="open-saved-resumes" type="button" class="secondary-button" aria-haspopup="dialog"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>CV đã lưu</span></button><button onclick="exportCvPdf()" class="primary-button"><i class="fa-solid fa-arrow-down"></i><span>Xuất PDF</span><span class="button-key">↗</span></button></div>
+      <div class="page-actions"><span id="save-status" class="save-status" role="status"><i class="fa-solid fa-check"></i> Đã lưu nháp trên máy</span><button id="open-saved-resumes" type="button" class="secondary-button" aria-haspopup="dialog"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>CV đã lưu</span></button><button type="button" id="translate-cv" class="secondary-button language-button" aria-haspopup="dialog" aria-label="Dịch CV" title="Dịch CV Việt – Anh"><i class="fa-solid fa-language"></i><span id="lang-btn-label">Dịch sang EN</span></button><button onclick="exportCvPdf()" class="primary-button"><i class="fa-solid fa-arrow-down"></i><span>Xuất PDF</span><span class="button-key">↗</span></button></div>
     </div>
     <p id="resume-sync-status" role="status" hidden></p>
     <div class="mobile-view-switch" role="group" aria-label="Chế độ biên tập"><button class="is-active" onclick="setMobileView('edit')" aria-label="Chỉnh sửa" aria-pressed="true" data-mobile-view="edit"><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa</button><button onclick="setMobileView('preview')" aria-label="Xem trước" aria-pressed="false" data-mobile-view="preview"><i class="fa-solid fa-eye"></i> Xem trước</button></div>
@@ -353,8 +353,13 @@
                 <i class="fa-solid fa-microchip text-indigo-600"></i>
                 <span>Kỹ năng chuyên môn</span>
               </h3>
+              <button id="ai-skills-button" aria-haspopup="dialog" type="button" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                <i class="fa-solid fa-wand-magic-sparkles"></i><span>Gợi ý kỹ năng</span>
+              </button>
             </div>
             <input type="text" aria-label="Kỹ năng chuyên môn, cách nhau bằng dấu phẩy" id="inp-skills" oninput="updateSkillsFromInput(this.value)" class="w-full mt-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <button type="button" id="ai-skills-cancel" class="star-stop" hidden>Hủy yêu cầu</button>
+            <p class="star-status" id="ai-skills-status" role="status" hidden></p>
           </div>
 
           <!-- 5. EDUCATION & CERTIFICATIONS -->
@@ -400,7 +405,15 @@
       <!-- RIGHT PANE: REAL-TIME LIVE A4 PREVIEW STUDIO (7 Cols) -->
       <div id="right-preview-pane" class="bg-slate-200/85 flex flex-col lg:h-[calc(100vh-4rem)] lg:overflow-y-auto relative">
 
-        <div id="preview-toolbar" class="preview-toolbar"><div class="preview-label"><i class="fa-solid fa-eye"></i><span>Bản xem trước</span></div><span class="live-label"><span></span> Trực tiếp</span><button onclick="switchTab('fixer')" class="preview-ats"><i class="fa-solid fa-shield-halved"></i><span id="toolbar-ats-text">—</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>
+        <div id="preview-toolbar" class="preview-toolbar">
+          <div class="preview-label"><i class="fa-solid fa-eye"></i><span>Bản xem trước</span></div>
+          <span class="live-label"><span></span> Trực tiếp</span>
+          <div id="translation-switch" role="group" aria-label="Nội dung bản xem trước" hidden>
+            <button type="button" id="translation-original" aria-pressed="false">Bản gốc</button>
+            <button type="button" id="translation-result" aria-pressed="true">Bản dịch</button>
+          </div>
+          <button onclick="switchTab('fixer')" class="preview-ats"><i class="fa-solid fa-shield-halved"></i><span id="toolbar-ats-text">—</span><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+        </div>
         <div class="preview-template-row"><div><span class="paper-icon"><i class="fa-solid fa-file-lines"></i></span><span id="preview-document-name">CV_mau</span><span class="document-format">.pdf</span></div><button onclick="switchTab('templates')" title="Đổi mẫu CV"><span id="toolbar-template-indicator">Mẫu 01/50</span><i class="fa-solid fa-chevron-down"></i></button></div>
         <div id="preview-canvas" class="preview-canvas"><div id="a4-Wrapper" class="a4-scale-wrapper"><div id="a4-cv-sheet" class="a4-sheet"><!-- Live CV --></div></div><div class="paper-caption"><i class="fa-solid fa-lock"></i> Hồ sơ của bạn, dấu ấn của riêng bạn.</div></div>
         <div class="preview-footer">
@@ -722,6 +735,62 @@
       <p id="saved-resumes-status" class="saved-resumes-status" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
   </dialog>
+  <dialog id="skills-picker" class="ai-tool" aria-labelledby="skills-title">
+    <header class="ai-dialog-header">
+      <div><h2 id="skills-title">Gợi ý kỹ năng</h2><p>Chọn thông tin để Gemini phân tích cùng những kỹ năng bạn đã có.</p></div>
+      <button type="button" class="ai-tool-close" aria-label="Đóng gợi ý kỹ năng">×</button>
+    </header>
+    <div class="ai-body">
+      <label for="skills-role">Vị trí ứng tuyển</label>
+      <input type="text" id="skills-role" maxlength="256" placeholder="Ví dụ, thực tập sinh lập trình">
+      <label for="skills-experience">Kinh nghiệm liên quan</label>
+      <textarea id="skills-experience" rows="6" placeholder="Mô tả những công việc bạn đã thực hiện"></textarea>
+      <p id="skills-known"></p>
+      <p>Thay đổi tại đây chỉ dùng để tạo gợi ý. Hãy bỏ thông tin riêng tư trước khi gửi.</p>
+      <p id="skills-error" role="status" hidden></p>
+    </div>
+    <div class="ai-actions ai-action-row">
+      <button type="button" class="ai-tool-close">Hủy</button>
+      <button type="button" id="skills-send" class="ai-primary">Tạo gợi ý</button>
+    </div>
+  </dialog>
+  <dialog id="translation-picker" class="ai-tool" aria-labelledby="translation-title">
+    <header class="ai-dialog-header">
+      <div><h2 id="translation-title">Dịch CV</h2><p>Bản dịch sẽ được lưu riêng. CV đang mở được giữ nguyên.</p></div>
+      <button type="button" class="ai-tool-close" aria-label="Đóng dịch CV">×</button>
+    </header>
+    <div class="ai-body">
+      <label for="translation-direction">Chiều dịch</label>
+      <select id="translation-direction"><option value="vi">Tiếng Việt → Tiếng Anh</option><option value="en">Tiếng Anh → Tiếng Việt</option></select>
+      <label for="translation-locks">Tên riêng và thuật ngữ cần giữ nguyên</label>
+      <input id="translation-locks" type="text" maxlength="600" placeholder="Ví dụ, CV Master, React Native, Google Cloud">
+      <p>Ngăn cách bằng dấu phẩy. Gemini chỉ nhận các mục bạn chọn. Tên, liên hệ, ảnh, công ty, thời gian, trường học, điểm và chứng chỉ được giữ nguyên.</p>
+      <label class="tool-check"><input type="checkbox" id="translation-all"> Chọn toàn bộ nội dung</label>
+      <div id="translation-lines"></div>
+    </div>
+    <footer class="ai-actions">
+      <p id="translation-count"></p>
+      <p id="translation-status" role="status" hidden></p>
+      <div class="ai-action-row">
+        <button type="button" class="ai-tool-close" id="translation-cancel">Hủy</button>
+        <button type="button" id="translation-review-ready" hidden>Xem phần đã dịch</button>
+        <button type="button" id="translation-send" class="ai-primary">Dịch phần đã chọn</button>
+      </div>
+    </footer>
+  </dialog>
+  <dialog id="translation-preview" class="ai-tool" aria-labelledby="translation-preview-title">
+    <header class="ai-dialog-header"><div><h2 id="translation-preview-title">Xem trước bản dịch</h2><p id="translation-note"></p></div></header>
+    <div class="ai-body"><div id="translation-paper"><div class="a4-sheet" id="translation-sheet"></div></div></div>
+    <footer class="ai-actions">
+      <p id="translation-save-error" role="status" hidden></p>
+      <label for="translation-name">Tên bản sao</label>
+      <input id="translation-name" type="text" maxlength="100" required>
+      <div class="ai-action-row">
+        <button id="translation-back" type="button">Quay lại</button>
+        <button id="translation-save" type="button" class="ai-primary">Lưu bản sao</button>
+      </div>
+    </footer>
+  </dialog>
   <dialog id="star-picker" aria-labelledby="star-title" aria-describedby="star-privacy">
     <header class="ai-dialog-header">
       <div><h2 id="star-title">Chuẩn hóa STAR</h2><p id="star-context"></p></div>
@@ -752,7 +821,7 @@
     <div class="ai-body">
       <div id="ai-review-list"></div>
       <template id="ai-review-item">
-        <section class="ai-review-item">
+        <article class="ai-review-item">
           <label class="ai-row-label" hidden><input type="checkbox"><span></span></label>
           <div class="ai-compare">
             <div class="ai-version">
@@ -766,7 +835,7 @@
           </div>
           <p class="ai-reason" hidden></p>
           <p class="ai-question" hidden></p>
-        </section>
+        </article>
       </template>
       <p id="ai-review-note">Hãy kiểm tra kỹ thông tin và số liệu trước khi áp dụng.</p>
     </div>
@@ -803,6 +872,10 @@
   <script defer src="./js/features/ai/proposal-review.js"></script>
   <script defer src="./js/features/ai/rewrite.js"></script>
   <script defer src="./js/features/ai/experience-rewrite.js"></script>
+  <script defer src="./js/features/editor/ai-actions.js"></script>
+  <script defer src="./js/features/translation/translation-fields.js"></script>
+  <script defer src="./js/features/translation/translation-preview.js"></script>
+  <script defer src="./js/features/translation/translation.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

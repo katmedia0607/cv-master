@@ -1,5 +1,5 @@
 import { HttpError } from '../../middleware/error-handler.js';
-import { summaryInstructions, experienceInstructions } from './prompts.js';
+import { summaryInstructions, experienceInstructions, skillsInstructions, translationInstructions } from './prompts.js';
 
 const tokenCount = value => Number.isSafeInteger(value) && value >= 0 && value < 2 ** 31 ? value : null;
 
@@ -13,11 +13,31 @@ const experienceSchema = {
   } },
 };
 
-export async function generateRewrite({ apiKey, model }, input, signal, request = fetch) {
-  const experience = input.target === 'experience';
-  const dataToSend = experience
-    ? { role: input.role, bullets: input.bullets }
-    : { content: input.content, jobTitle: input.jobTitle };
+function collection(key, props) {
+  return {
+    type: 'object', required: [key], properties: {
+      [key]: { type: 'array', items: { type: 'object', properties: props, required: Object.keys(props) } },
+    },
+  };
+}
+
+function taskConfig(input) {
+  switch (input.target) {
+    case 'skills':
+      return [skillsInstructions, { jobTitle: input.jobTitle, experience: input.experience, skills: input.skills },
+        collection('suggestions', { skill: string, reason: string }), 3072];
+    case 'translation':
+      return [translationInstructions, { sourceLang: input.sourceLang, targetLang: input.targetLang, fields: input.fields },
+        collection('fields', { id: string, text: string }), 12288];
+    case 'experience':
+      return [experienceInstructions, { role: input.role, bullets: input.bullets }, experienceSchema, 6144];
+    default:
+      return [summaryInstructions, { content: input.content, jobTitle: input.jobTitle }, summarySchema, 2048];
+  }
+}
+
+export async function generateContent({ apiKey, model }, input, signal, request = fetch) {
+  const [instructions, dataToSend, schema, maxOutputTokens] = taskConfig(input);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const response = await request(url, {
     method: 'POST',
@@ -25,12 +45,12 @@ export async function generateRewrite({ apiKey, model }, input, signal, request 
     redirect: 'error',
     signal,
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: experience ? experienceInstructions : summaryInstructions }] },
+      systemInstruction: { parts: [{ text: instructions }] },
       contents: [{ role: 'user', parts: [{ text: JSON.stringify(dataToSend) }] }],
       generationConfig: {
-        maxOutputTokens: experience ? 6144 : 2048,
+        maxOutputTokens,
         responseMimeType: 'application/json',
-        responseJsonSchema: experience ? experienceSchema : summarySchema,
+        responseJsonSchema: schema,
       },
     }),
   });

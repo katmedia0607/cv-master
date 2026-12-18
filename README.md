@@ -7,11 +7,19 @@ CV Master là ứng dụng tạo, lưu và xuất CV. Bạn có thể chọn m�
 - Đăng nhập rồi mở **Trình tạo CV → CV đã lưu** để tạo, mở, cập nhật hoặc xóa một CV trong PostgreSQL. Tùy chọn **Tự động lưu CV này vào tài khoản** áp dụng cho hồ sơ đang mở trong tab đó.
 - Khi mất mạng, bạn có thể tiếp tục sửa CV trong tab đang mở. Khi hai tab cùng sửa một phiên bản, chọn **Lưu bản mới** để giữ phần vừa chỉnh hoặc **Mở bản mới nhất** để dùng nội dung trên máy chủ.
 
-## AI viết lại giới thiệu và chuẩn hóa STAR
+## AI hỗ trợ viết và dịch CV
 
 Đặt `GEMINI_API_KEY` trong `backend/.env`, chạy `npm run db:migrate` và khởi động lại Node. Đăng nhập và mở **Trình tạo CV → Giới thiệu bản thân → Gợi ý viết lại**. Bạn có thể so sánh, viết lại hoặc bỏ qua. Chỉ **Áp dụng** mới thay đổi CV. [Xem cách cấu hình, hạn mức và kiểm thử](backend/src/modules/ai/README.md).
 
 Trong **Kinh nghiệm làm việc**, chọn **Chuẩn hóa STAR** ở công việc cần sửa. Chọn từ 1 đến 5 dòng để gửi cùng chức danh. Xem lại số liệu và căn cứ, đánh dấu những câu muốn dùng rồi chọn **Áp dụng**. Nếu thiếu dữ kiện, chọn **Đóng và bổ sung vào dòng gốc**. Bạn có thể hoàn tác lần áp dụng gần nhất trước khi chỉnh sửa tiếp, đổi CV, đăng xuất hoặc tải lại trang.
+
+Trong **Kỹ năng chuyên môn → Gợi ý kỹ năng**, kiểm tra vị trí, các dòng kinh nghiệm và danh sách kỹ năng sẽ gửi. Sửa ngữ cảnh tại đây không làm đổi CV. Xem lý do, đánh dấu những kỹ năng bạn thực sự có và nhấn **Thêm**. Có thể hoàn tác một lần.
+
+Chọn **Dịch CV** ở thanh trên của trình tạo. Chọn chiều Việt – Anh hoặc Anh – Việt, thêm những cụm từ cần giữ nguyên và chọn các dòng muốn dịch. Kiểm tra số lượt trước khi gửi.
+
+Khi dịch xong, bản dịch xuất hiện ngay trong khung A4 của trình tạo CV. Chọn **Bản gốc** hoặc **Bản dịch** trên thanh xem trước để so sánh. Mỗi lần sửa, chọn hay bỏ chọn một dòng ở **Đối chiếu bản dịch**, khung A4 cập nhật ngay trên máy. Nếu số liệu hoặc cụm từ cần giữ bị thay đổi, dòng đó hiển thị cảnh báo đỏ và giữ nội dung gốc. Hãy kiểm tra ý nghĩa của từng số liệu, nhất là khi câu có nhiều con số hoặc mốc thời gian.
+
+Chọn **Xem và lưu**, đặt tên và bấm **Lưu bản sao**. Khung xem trước tiếp tục hiển thị bản dịch sau khi lưu. Khi bạn sửa CV gốc hoặc rời trình tạo, bản xem trước trở về nội dung của trình chỉnh sửa. Mở lại bản dịch từ **CV đã lưu**. Bản dịch một phần giữ ngôn ngữ tiêu đề ban đầu.
 
 Mỗi tài khoản dùng chung hạn mức mặc định 10 lượt thành công mỗi ngày, tối đa 3 yêu cầu mỗi phút. Với phần giới thiệu, ứng dụng gửi nội dung và vị trí ứng tuyển đến Gemini. Kiểm tra kỹ dữ kiện trước khi áp dụng. Khi chưa có khóa, bạn vẫn có thể tự sửa CV.
 

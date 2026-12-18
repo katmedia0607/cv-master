@@ -20,5 +20,7 @@ const aiApi = (() => {
   return {
     usage: (owner, signal) => send('usage', owner, signal),
     rewrite: (owner, signal, payload) => send('rewrite', owner, signal, payload),
+    skills: (owner, signal, payload) => send('skills', owner, signal, payload),
+    translate: (owner, signal, payload) => send('translate', owner, signal, payload),
   };
 })();

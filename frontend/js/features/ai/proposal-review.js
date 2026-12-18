@@ -3,6 +3,7 @@
 const proposalReview = (() => {
   const $ = id => document.getElementById(id);
   const dialog = $('ai-rewrite-dialog');
+  const dialogParent = dialog.parentElement;
   const list = $('ai-review-list');
   const apply = $('ai-apply');
   const retry = $('ai-regenerate');
@@ -90,13 +91,25 @@ const proposalReview = (() => {
     return active.rows.filter(row => !row.blocked && row.control.checked);
   }
 
+  function selectionChanged() {
+    syncControls();
+    active.job.onSelection?.(selected());
+  }
+
   function syncControls() {
     const count = selected().length;
+    const { job, rows } = active;
+    const context = typeof job.context === 'function' ? job.context(rows) : job.context;
+    $('ai-review-context').textContent = [active.label, context].filter(Boolean).join(' • ');
+    retry.hidden = Boolean(active.job.noRetry);
     retry.disabled = Boolean(pending) || active.remaining === 0;
-    apply.disabled = Boolean(pending) || !count;
-    apply.textContent = active.job.choose ? `Áp dụng ${count} mục` : 'Áp dụng';
+    apply.disabled = Boolean(pending) || !count || count > (active.job.maxChoices ?? Infinity);
+    apply.textContent = active.job.actionLabel?.(count) || (active.job.choose ? `Áp dụng ${count} mục` : 'Áp dụng');
     $('ai-dismiss').textContent = pending ? 'Hủy yêu cầu' : 'Bỏ qua';
-    for (const row of active.rows) row.control.disabled = Boolean(pending || row.blocked);
+    for (const row of active.rows) {
+      row.control.disabled = Boolean(pending || row.blocked);
+      if (row.editor) row.editor.disabled = Boolean(pending);
+    }
     for (const edit of list.querySelectorAll('.ai-edit-source')) edit.disabled = Boolean(pending);
   }
 
@@ -104,18 +117,21 @@ const proposalReview = (() => {
     const { job } = active;
     resetRows();
     $('ai-rewrite-title').textContent = job.title;
-    $('ai-review-context').textContent = [analysisAccount().label || 'CV đang soạn', job.context].filter(Boolean).join(' • ');
     active.rows = rows.map((row, index) => {
       const item = index ? $('ai-review-item').content.firstElementChild.cloneNode(true) : list.firstElementChild;
       if (index) list.append(item);
       const control = item.querySelector('input');
       item.querySelector('label').hidden = !job.choose;
       item.querySelector('label span').textContent = row.label || job.title;
-      control.checked = !job.choose && !row.blocked;
+      control.checked = (!job.choose || job.preselect) && !row.blocked;
+      if (row.headings) item.querySelectorAll('h3').forEach((h, i) => { h.textContent = row.headings[i]; });
       if (row.blocked) {
         item.querySelector('.ai-before').textContent = row.before;
         item.querySelector('.ai-after').textContent = row.blocked;
         item.classList.add('ai-blocked');
+      } else if (row.plain) {
+        item.querySelector('.ai-before').textContent = row.before;
+        item.querySelector('.ai-after').textContent = row.after;
       } else compare(item, row.before, row.after);
       message(item.querySelector('.ai-reason'), row.reason);
       message(item.querySelector('.ai-question'), row.question);
@@ -143,13 +159,21 @@ const proposalReview = (() => {
         }
         item.append(details);
       }
-      return { ...row, control };
+      const review = { ...row, control };
+      job.bindRow?.(item, review, selectionChanged);
+      return review;
     });
-    $('ai-review-note').textContent = job.choose
+    $('ai-review-note').textContent = job.note || (job.choose
       ? 'Hãy kiểm tra vai trò và số liệu. Chỉ các dòng bạn chọn mới thay đổi.'
-      : 'Hãy kiểm tra kỹ thông tin và số liệu trước khi áp dụng.';
-    if (!dialog.open) dialog.showModal();
+      : 'Hãy kiểm tra kỹ thông tin và số liệu trước khi áp dụng.');
+    if (!dialog.open) {
+      if (job.inlineBefore) {
+        job.inlineBefore.before(dialog);
+        dialog.show();
+      } else dialog.showModal();
+    }
     dialog.querySelector('.ai-body').scrollTop = 0;
+    job.onSelection?.(selected());
   }
 
   function setBusy(value) {
@@ -164,6 +188,7 @@ const proposalReview = (() => {
 
   function clear() {
     if (!active) return;
+    active.job.dispose?.();
     pending?.abort();
     pending = null;
     setBusy(false);
@@ -173,6 +198,7 @@ const proposalReview = (() => {
     $('ai-review-context').textContent = '';
     active = null;
     if (dialog.open) dialog.close();
+    if (dialog.parentElement !== dialogParent) dialogParent.append(dialog);
     resetRows();
   }
 
@@ -209,7 +235,7 @@ const proposalReview = (() => {
     setBusy(true);
     message(dialog.open ? $('ai-rewrite-message') : job.status, job.loading);
     try {
-      const result = await aiApi.rewrite(snapshot.owner, task.signal, payload);
+      const result = job.result ?? await (job.request || aiApi.rewrite)(snapshot.owner, task.signal, payload);
       if (pending !== task) return;
       if (!current(snapshot)) return invalidate();
       const rows = result.target === payload.target && result.baseRevision === payload.baseRevision && job.read(result);
@@ -219,8 +245,8 @@ const proposalReview = (() => {
       hint.textContent = quota + '. ' + privacy;
       $('ai-remaining').textContent = quota;
       message(job.status);
-      render(rows);
       message($('ai-rewrite-message'), !active.remaining ? 'Bạn đã dùng lượt cuối hôm nay. Bạn vẫn có thể áp dụng đề xuất này.' : '');
+      render(rows);
     } catch (error) {
       if (pending !== task) return;
       const status = dialog.open ? $('ai-rewrite-message') : job.status;
@@ -253,6 +279,13 @@ const proposalReview = (() => {
     try {
       await verify(snapshot, task.signal);
       if (pending !== task || !current(snapshot)) return invalidate();
+      if (job.preview) {
+        job.preview(choice, clear);
+        pending = null;
+        setBusy(false);
+        message($('ai-rewrite-message'));
+        return;
+      }
       // Prepare the entire change before touching the editor or triggering autosave.
       const change = job.prepare(choice);
       clear();
@@ -293,7 +326,8 @@ const proposalReview = (() => {
   function start(job, snapshot) {
     if (active || undo?.request) return;
     if (!current(snapshot)) return message(job.status, stale, true);
-    active = { job, snapshot, rows: [] };
+    active = { job, snapshot, label: analysisAccount().label || 'CV đang soạn', rows: [] };
+    job.onStart?.(clear);
     job.cancel.onclick = dismiss;
     void generate();
   }
@@ -312,14 +346,19 @@ const proposalReview = (() => {
   }
 
   resetRows();
-  list.addEventListener('change', syncControls);
+  list.addEventListener('change', event => {
+    if (event.target.type === 'checkbox') selectionChanged();
+  });
   retry.addEventListener('click', generate);
   apply.addEventListener('click', accept);
   dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
   $('ai-rewrite-close').addEventListener('click', dismiss);
   $('ai-dismiss').addEventListener('click', dismiss);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pending && !dialog.open) dismiss();
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (pending && !dialog.open) dismiss();
+    else if (active?.job.inlineBefore && !document.querySelector(':modal') &&
+             !document.body.classList.contains('account-page-open')) dismiss();
   });
   document.addEventListener('cv-rendered', invalidate);
   // Whitespace-only edits can be normalized away by the experience editor.
@@ -332,5 +371,5 @@ const proposalReview = (() => {
     clear();
   });
   document.addEventListener('builder-left', clear);
-  return { start, refreshUsage, message, current, busy: () => Boolean(active || undo?.request) };
+  return { start, refreshUsage, message, current, verify, busy: () => Boolean(active || undo?.request) };
 })();

@@ -42,7 +42,11 @@ export function createResumeRouter(pool, { sessionMiddleware, csrfProtection, re
   });
   router.post('/', async (request, response) => {
     const { label, document } = parseResumeInput(createResumeInput, request.body);
-    const resume = await createResume(pool, request.account.id, label, prepareResumeDocument(document));
+    const copyId = request.get('X-Resume-Copy-Id');
+    if (copyId !== undefined && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(copyId))
+      throw new HttpError(400, 'INVALID_COPY_ID', 'Mã bản sao không hợp lệ.');
+    const resume = await createResume(pool, request.account.id, label, prepareResumeDocument(document), copyId);
+    if (!resume) throw new HttpError(409, 'COPY_CONFLICT', 'Hãy kiểm tra lại danh sách CV đã lưu trước khi tạo bản sao khác.');
     response.status(201).json({ resume });
   });
   router.get('/:id', async (request, response) => {

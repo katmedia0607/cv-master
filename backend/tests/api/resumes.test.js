@@ -214,6 +214,25 @@ test('resumes with PostgreSQL', {
     }
   });
 
+  await t.test('a copy ID only recovers the same owner and exact document after a lost response', async () => {
+    const source = draft();
+    const copyId = randomUUID();
+    const attempt = (account, data) => create(account, data).set('X-Resume-Copy-Id', copyId);
+    await create(owner, source).set('X-Resume-Copy-Id', 'invalid').expect(400);
+    const [first, second] = await Promise.all([attempt(owner, source).expect(201), attempt(owner, source).expect(201)]);
+    assert.deepEqual(first.body, second.body);
+    assert.equal(first.body.resume.version, 1);
+    await attempt(other, source).expect(409);
+    await attempt(owner, { ...source, label: 'Khác' }).expect(409);
+    const modified = structuredClone(source);
+    modified.document.cvData.title = 'Another role';
+    await attempt(owner, modified).expect(409);
+    const { rows } = await pool.query('SELECT * FROM resumes WHERE id = $1', [copyId]);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].owner_id, owner.user.id);
+    assert.equal(rows[0].document.cvData.title, source.document.cvData.title);
+  });
+
   await t.test('analysis history belongs to the account and pins the saved CV version and JD', async () => {
     const {body:{resume}} = await create(owner,draft()).expect(201);
     const source = {type:'saved', base:{id:resume.id, version:resume.version}};
